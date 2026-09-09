@@ -9,4 +9,7 @@ export enum StorageKeys {
   maxScore = "maxScore",
   devToolsFailedAttempts = "devToolsFailedAttempts",
   devToolsBlockedAt = "devToolsBlockedAt",
+  authSession = "authSession",
+  authenticatedUser = "authenticatedUser",
+  featureToggleOverrides = "featureToggleOverrides",
 }
