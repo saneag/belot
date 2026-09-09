@@ -60,7 +60,11 @@ router.post("/", requireAuth, requireAdmin, async (req, res) => {
       throw new BadRequestError(`Feature toggle '${normalizedFeatureName}' already exists`);
     }
 
-    await FeatureToggleService.createFeatureToggle(normalizedFeatureName, enabled);
+    if (enabled === undefined) {
+      await FeatureToggleService.createFeatureToggle(normalizedFeatureName);
+    } else {
+      await FeatureToggleService.createFeatureToggle(normalizedFeatureName, enabled);
+    }
     res
       .status(HttpStatus.CREATED)
       .json({ message: `Feature '${normalizedFeatureName}' has been created` });
