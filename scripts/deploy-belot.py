@@ -1,7 +1,6 @@
-"""Start Belot and retain its current temporary URL whenever possible."""
+"""Start Belot behind its named Cloudflare tunnel."""
 import json
 import pathlib
-import re
 import socket
 import subprocess
 import time
@@ -9,6 +8,7 @@ import urllib.request
 
 root = pathlib.Path(__file__).resolve().parents[1]
 env_path = root / ".env"
+PUBLIC_URL = "https://belot-score.sanea.dev"
 
 def run(*args, capture=False):
     return subprocess.run(args, check=True, text=True,
@@ -36,36 +36,15 @@ if not containers:
 save({"WEB_PORT": str(port)})
 run("sudo", "docker", "compose", "up", "-d", "--wait", "--wait-timeout", "180")
 
-def current_url():
-    invocation = run("sudo", "systemctl", "show", "belot-tunnel.service",
-                     "--property=InvocationID", "--value", capture=True).strip()
-    if not invocation:
-        return None
-    logs = run("sudo", "journalctl", "--no-pager", "-o", "cat",
-               f"_SYSTEMD_INVOCATION_ID={invocation}", capture=True)
-    urls = re.findall(r"https://[a-z0-9-]+\.trycloudflare\.com", logs)
-    return urls[-1] if urls else None
-
-active = subprocess.run(["systemctl", "is-active", "--quiet", "belot-tunnel.service"]).returncode == 0
-if not active or settings.get("TUNNEL_PORT") != str(port):
-    subprocess.run(["sudo", "systemctl", "stop", "belot-tunnel.service"], check=False)
-    subprocess.run(["sudo", "systemctl", "reset-failed", "belot-tunnel.service"], check=False)
-    run("sudo", "systemd-run", "--unit=belot-tunnel", "--collect",
-        "/usr/local/bin/cloudflared", "tunnel", "--url", f"http://127.0.0.1:{port}",
-        "--no-autoupdate")
-url = None
-for _ in range(90):
-    url = current_url()
-    if url:
-        break
-    time.sleep(1)
-if not url:
-    raise SystemExit("App is running; inspect journalctl -u belot-tunnel for tunnel status")
-save({"CORS_ORIGIN": url, "TUNNEL_PORT": str(port)})
+url = PUBLIC_URL
+# Temporary quick tunnel, replaced by the named tunnel:
+# def current_url(): reads the trycloudflare URL from belot-tunnel.service logs
+# systemd-run --unit=belot-tunnel cloudflared tunnel --url http://127.0.0.1:{port}
+save({"CORS_ORIGIN": url})
 run("sudo", "docker", "compose", "up", "-d", "--wait", "--wait-timeout", "180")
 for attempt in range(60):
     try:
-        with urllib.request.urlopen(url + "/api/health", timeout=10) as response:
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/health", timeout=10) as response:
             assert json.load(response)["status"] == "ok"
         break
     except Exception:
