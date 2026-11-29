@@ -18,12 +18,16 @@ COPY packages/utils/package.json packages/utils/
 COPY packages/vitest-config/package.json packages/vitest-config/
 RUN pnpm install --frozen-lockfile --ignore-scripts
 COPY . .
+ARG GIT_COMMIT=unknown
+ARG BUILT_AT=
 RUN pnpm --filter @belot/api build
-RUN pnpm --filter @belot/web build
+RUN VITE_APP_COMMIT=$GIT_COMMIT VITE_APP_BUILT_AT=$BUILT_AT pnpm --filter @belot/web build
 RUN pnpm --filter @belot/api --prod deploy --legacy --offline --config.node-linker=isolated /runtime
 
 FROM node:24-bookworm-slim AS api
-ENV NODE_ENV=production PORT=3001
+ARG GIT_COMMIT=unknown
+ARG BUILT_AT=
+ENV NODE_ENV=production PORT=3001 GIT_COMMIT=$GIT_COMMIT BUILT_AT=$BUILT_AT
 WORKDIR /app
 COPY --from=build /runtime/node_modules ./node_modules
 COPY --from=build /app/apps/api/dist ./dist
