@@ -8,6 +8,7 @@ import { LocalizationContextProvider } from "@belot/localizations";
 import { Layout } from "@/components/_layout";
 import { FeatureToggleProvider } from "@/components/featureToggles/FeatureToggleProvider";
 import PhoneScreen from "@/components/phoneScreen";
+import { ThemeMessageListener } from "@/components/themeMessageListener";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
@@ -24,6 +25,7 @@ function App() {
       <LocalizationContextProvider getDeviceLanguage={getDeviceLanguage}>
         <FeatureToggleProvider>
           <ThemeContextProvider initialTheme={readInitialTheme()}>
+            <ThemeMessageListener />
             <Layout>
               <TooltipProvider>
                 <PhoneScreen>
