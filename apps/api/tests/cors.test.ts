@@ -26,6 +26,8 @@ describe("CORS", () => {
   });
 
   it("allows the deployed web origin for preflight requests", async () => {
+    delete process.env.CORS_ORIGIN;
+
     const response = await request(app)
       .options("/games/init")
       .set("Origin", "https://belot-web.vercel.app")
