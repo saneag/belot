@@ -1,1 +1,1 @@
-https://displayed-scsi-distant-bob.trycloudflare.com/api
+https://belot-score.sanea.dev/api
