@@ -8,6 +8,7 @@ const GameTablePage = lazy(() => import("@/pages/game-table"));
 const DevToolsPage = lazy(() => import("@/pages/dev-tools"));
 const PlayersSelectionPage = lazy(() => import("@/pages/players-selection"));
 const SettingsPage = lazy(() => import("@/pages/settings"));
+const VersionPage = lazy(() => import("@/pages/version"));
 const StartingPage = lazy(() => import("@/pages/starting-page"));
 
 export const router = createBrowserRouter([
@@ -34,6 +35,10 @@ export const router = createBrowserRouter([
       {
         path: "/dev-tools",
         element: <DevToolsPage />,
+      },
+      {
+        path: "/version",
+        element: <VersionPage />,
       },
     ],
   },

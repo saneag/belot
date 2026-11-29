@@ -20,7 +20,7 @@ describe("router", () => {
 
     const rootRoute = router.routes[0];
     expect(rootRoute?.path).toBe("/");
-    expect(rootRoute?.children).toHaveLength(5);
+    expect(rootRoute?.children).toHaveLength(6);
 
     const paths = rootRoute?.children?.map((route) => route.path ?? "index");
     expect(paths).toEqual([
@@ -29,6 +29,7 @@ describe("router", () => {
       "/game-table",
       "/settings",
       "/dev-tools",
+      "/version",
     ]);
   });
 
@@ -66,6 +67,6 @@ describe("router", () => {
       }) ?? [],
     );
 
-    expect(lazyElements).toHaveLength(5);
+    expect(lazyElements).toHaveLength(6);
   });
 });

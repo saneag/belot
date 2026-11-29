@@ -8,5 +8,7 @@ if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
 fi
 git pull --ff-only
 sudo docker compose config --quiet
-sudo docker compose build
+GIT_COMMIT="$(git rev-parse --short HEAD)"
+BUILT_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+sudo env GIT_COMMIT="$GIT_COMMIT" BUILT_AT="$BUILT_AT" docker compose build
 python3 scripts/deploy-belot.py

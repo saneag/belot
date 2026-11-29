@@ -18,6 +18,11 @@ prints the public website and mobile API addresses. It keeps the current tunnel
 when possible. The stable wrapper calls the script in the checkout, so script
 updates are picked up on the next deployment.
 
+The script exports `GIT_COMMIT` and `BUILT_AT` (UTC) to `docker compose build`, which
+passes them as build args to the web and API images. The web `/version` page shows
+them (in the viewer's timezone) with the API's `/api/version` and the latest successful
+Android APK workflow run from GitHub.
+
 The server checkout is `/home/alex/belot`. Private `.env` contains `DATABASE_URL`,
 `WEB_PORT`, `CORS_ORIGIN`, and the tunnel's port. Never commit it.
 The private database settings are in
