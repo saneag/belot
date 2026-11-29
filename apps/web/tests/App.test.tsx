@@ -21,6 +21,10 @@ vi.mock("@/components/phoneScreen", () => ({
   default: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 
+vi.mock("@/components/themeMessageListener", () => ({
+  ThemeMessageListener: () => null,
+}));
+
 vi.mock("@/components/ui/sonner", () => ({
   Toaster: () => <div data-testid="toaster" />,
 }));
