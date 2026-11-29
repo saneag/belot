@@ -20,6 +20,14 @@ export const calculateTeamsScore = (
     const isEqualScore = score === halfScore;
     const isOwnTeam = roundPlayer?.teamId === teamId;
 
+    if (score === 0) {
+      return {
+        ...teamScore,
+        score: zeroScorePenalty,
+        totalScore: totalScore + zeroScorePenalty,
+      };
+    }
+
     if (isOwnTeam && isScoreLowerThanHalfOfTotalScore && !isEqualScore) {
       if (boltCount === BOLT_COUNT_LIMIT) {
         return {
@@ -48,15 +56,10 @@ export const calculateTeamsScore = (
       };
     }
 
-    if (score === 0) {
-      return {
-        ...teamScore,
-        score: zeroScorePenalty,
-        totalScore: totalScore + zeroScorePenalty,
-      };
-    }
-
-    const finalScore = roundScoreValue(score, pointsType);
+    const finalScore = isOwnTeam
+      ? roundScoreValue(totalRoundScore, pointsType) -
+        roundScoreValue(totalRoundScore - score, pointsType)
+      : roundScoreValue(score, pointsType);
 
     return {
       ...teamScore,

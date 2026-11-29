@@ -1,14 +1,24 @@
-import dotenv from "dotenv";
+import "dotenv/config";
 import express, { type Application } from "express";
 
-import setupDb from "./config/setup-db";
-import setupRoutes from "./routes";
-
-dotenv.config();
+import { corsMiddleware } from "./config/cors-middleware.js";
+import setupDb from "./config/setup-db.js";
+import { HttpStatus } from "./constants/http-status.js";
+import { errorHandler, notFoundHandler } from "./middleware/error-handler.js";
+import setupRoutes from "./routes/index.js";
 
 const app: Application = express();
 
+app.use(corsMiddleware);
 app.use(express.json());
+
+app.get("/health", (_req, res) => {
+  res.status(HttpStatus.OK).json({ status: "ok" });
+});
+
+setupRoutes(app);
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 async function startServer() {
   if (!process.env.PORT) {
@@ -17,7 +27,6 @@ async function startServer() {
   }
 
   await setupDb();
-  setupRoutes(app);
 
   app.listen(process.env.PORT, () => {
     console.log(`Server is running on port ${process.env.PORT}`);
@@ -25,7 +34,10 @@ async function startServer() {
 }
 
 if (!process.env.VITEST) {
-  void startServer();
+  startServer().catch((error: unknown) => {
+    console.error("Failed to start server", error);
+    process.exit(1);
+  });
 }
 
 export { app, startServer };

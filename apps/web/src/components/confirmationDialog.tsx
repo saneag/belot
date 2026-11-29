@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -55,7 +56,9 @@ export default function ConfirmationDialog({
           <DialogHeader>
             <DialogTitle>{title}</DialogTitle>
           </DialogHeader>
-          {content}
+          <DialogDescription asChild className="text-[length:inherit] text-inherit">
+            <div>{content}</div>
+          </DialogDescription>
           <DialogFooter>
             {isConfirmationButtonVisible && (
               <Button

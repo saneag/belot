@@ -96,6 +96,23 @@ describe("GameValidators edge cases", () => {
     expect(response.status).toBe(400);
   });
 
+  it("rejects teams without names", async () => {
+    const app = createPostApp(GameValidators.initGame);
+
+    const response = await request(app)
+      .post("/test")
+      .send({
+        players: [
+          { id: 0, name: "Alice" },
+          { id: 1, name: "Bob" },
+        ],
+        mode: "classic",
+        teams: [{ id: 0, playersIds: [0, 1] }],
+      });
+
+    expect(response.status).toBe(400);
+  });
+
   it("rejects invalid dealer objects", async () => {
     const app = createPostApp(GameValidators.initGame);
 
@@ -132,6 +149,31 @@ describe("GameValidators edge cases", () => {
             playersScores: [{ id: 0, score: 10, boltCount: 0, totalScore: 10 }],
             teamsScores: [],
             totalRoundScore: 10,
+          },
+        ],
+      });
+
+    expect(response.status).toBe(400);
+  });
+
+  it("rejects non-object base score rows", async () => {
+    const app = createPostApp(GameValidators.initGame);
+
+    const response = await request(app)
+      .post("/test")
+      .send({
+        players: [
+          { id: 0, name: "Alice" },
+          { id: 1, name: "Bob" },
+        ],
+        mode: "classic",
+        teams: [],
+        roundsScores: [
+          {
+            id: 0,
+            totalRoundScore: 10,
+            playersScores: ["bad"],
+            teamsScores: [],
           },
         ],
       });

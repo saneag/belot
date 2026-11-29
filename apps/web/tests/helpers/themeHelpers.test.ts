@@ -1,6 +1,6 @@
 import { StorageKeys, THEMES } from "@belot/constants";
 
-import { readInitialTheme } from "@/helpers/themeHelpers";
+import { THEME_MESSAGE_TYPE, readInitialTheme, readThemeFromMessage } from "@/helpers/themeHelpers";
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -34,5 +34,30 @@ describe("readInitialTheme", () => {
     vi.stubGlobal("matchMedia", vi.fn().mockReturnValue({ matches: false }));
 
     expect(readInitialTheme()).toBe(THEMES.light);
+  });
+});
+
+describe("embedded theme", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    document.documentElement.className = "";
+    vi.stubGlobal("matchMedia", vi.fn().mockReturnValue({ matches: false }));
+  });
+
+  it("prefers the theme query parameter over storage", () => {
+    localStorage.setItem(StorageKeys.theme, THEMES.light);
+    window.history.pushState({}, "", "/?theme=dark");
+
+    expect(readInitialTheme()).toBe(THEMES.dark);
+    expect(document.documentElement.className).toBe(THEMES.dark);
+    window.history.pushState({}, "", "/");
+  });
+
+  it("only reads theme messages sent by the parent window", () => {
+    const data = { type: THEME_MESSAGE_TYPE, theme: THEMES.dark };
+    const fromParent = new MessageEvent("message", { data, source: window.parent });
+
+    expect(readThemeFromMessage(new MessageEvent("message", { data, source: window }))).toBeNull();
+    expect(readThemeFromMessage(fromParent)).toBeNull(); // not embedded: parent === window
   });
 });
