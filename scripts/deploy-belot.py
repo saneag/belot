@@ -1,8 +1,10 @@
 """Start Belot behind its named Cloudflare tunnel."""
 import json
+import os
 import pathlib
 import socket
 import subprocess
+import sys
 import time
 import urllib.request
 
@@ -22,17 +24,13 @@ def save(values):
     env_path.write_text("\n".join(lines) + "\n")
     env_path.chmod(0o600)
 
-settings = dict(line.split("=", 1) for line in env_path.read_text().splitlines()
-                if "=" in line and not line.startswith("#"))
-port = int(settings.get("WEB_PORT", "5008"))
+port = int(os.environ.get("WEB_PORT", "5008"))
 containers = run("sudo", "docker", "compose", "ps", "-q", "web", capture=True).strip()
 if not containers:
     reserved = run("sudo", "docker", "ps", "--format", "{{.Ports}}", capture=True)
-    while True:
-        with socket.socket() as sock:
-            if sock.connect_ex(("127.0.0.1", port)) != 0 and f":{port}->" not in reserved:
-                break
-        port += 1
+    with socket.socket() as sock:
+        if sock.connect_ex(("127.0.0.1", port)) == 0 or f":{port}->" in reserved:
+            sys.exit(f"Required port {port} is busy or reserved by Docker; refusing to use another port.")
 save({"WEB_PORT": str(port)})
 run("sudo", "docker", "compose", "up", "-d", "--wait", "--wait-timeout", "180")
 

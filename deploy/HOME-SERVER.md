@@ -34,7 +34,7 @@ Production uses `belot-prod`, owned by `belot_prod`, reachable from the existing
 reachable from the LAN and localhost. Neither role has administrative privileges.
 No shadow database or migration role with CREATEDB is required.
 
-The web port starts at 5008 and binds only to loopback. Nginx forwards `/api/`
+The web port is fixed at 5008 (startup fails if it is busy) and binds only to loopback. Nginx forwards `/api/`
 to the unique `belot-api` network alias. Database ports are not published by
 Compose. Containers restart at boot; the temporary tunnel needs the launcher
 after a reboot.
