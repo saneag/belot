@@ -18,8 +18,8 @@
     "@belot/types": "workspace:*"
   },
   "devDependencies": {
-    "@playwright/test": "^1.60.0",
-    "@types/node": "^24.13.2",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^24.19.4",
     "pg": "^8.23.1",
     "typescript": "~5.9.3"
   }

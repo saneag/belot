@@ -16,9 +16,9 @@
   "devDependencies": {
     "@belot/eslint-config": "workspace:*",
     "@belot/vitest-config": "workspace:*",
-    "eslint": "^9.39.4",
-    "typescript": "~5.9.3",
     "@vitest/coverage-v8": "catalog:",
+    "eslint": "^9.39.5",
+    "typescript": "~5.9.3",
     "vitest": "catalog:"
   }
 }

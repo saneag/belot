@@ -27,18 +27,18 @@
   },
   "devDependencies": {
     "@belot/vitest-config": "workspace:*",
-    "@trivago/prettier-plugin-sort-imports": "^6.0.2",
-    "@types/node": "^24.13.2",
-    "@types/react": "^19.2.17",
-    "@types/react-dom": "^19.2.3",
-    "@types/superagent": "*",
-    "@types/supertest": "*",
-    "@types/whatwg-url": "*",
+    "@trivago/prettier-plugin-sort-imports": "^6.0.3",
+    "@types/node": "^24.19.4",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/superagent": "^8.1.11",
+    "@types/supertest": "^7.2.1",
+    "@types/whatwg-url": "^13.0.0",
     "@vitest/coverage-v8": "catalog:",
     "husky": "^9.1.7",
-    "prettier": "^3.8.4",
+    "prettier": "^3.10.1",
     "react": "19.1.0",
-    "turbo": "^2.9.18",
+    "turbo": "^2.11.13",
     "typescript": "5.9.3",
     "vitest": "catalog:"
   },
@@ -47,6 +47,6 @@
     "node": ">=18"
   },
   "dependencies": {
-    "prettier-plugin-tailwindcss": "^0.7.2"
+    "prettier-plugin-tailwindcss": "^0.7.4"
   }
 }

@@ -10,25 +10,25 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
-    "@belot/types": "workspace:*",
-    "@belot/store": "workspace:*",
-    "@belot/utils": "workspace:*",
-    "@belot/constants": "workspace:*",
     "@belot/api-client": "workspace:*",
+    "@belot/constants": "workspace:*",
+    "@belot/eslint-config": "workspace:*",
     "@belot/localizations": "workspace:*",
-    "@belot/eslint-config": "workspace:*"
+    "@belot/store": "workspace:*",
+    "@belot/types": "workspace:*",
+    "@belot/utils": "workspace:*"
   },
   "peerDependencies": {
     "react": ">=19.0.0"
   },
   "devDependencies": {
     "@belot/eslint-config": "workspace:*",
-    "@types/node": "^24.13.2",
     "@belot/vitest-config": "workspace:*",
-    "@types/react": "^19.2.17",
-    "eslint": "^9.39.4",
-    "typescript": "~5.9.3",
+    "@types/node": "^24.19.4",
+    "@types/react": "^19.3.3",
     "@vitest/coverage-v8": "catalog:",
+    "eslint": "^9.39.5",
+    "typescript": "~5.9.3",
     "vitest": "catalog:"
   }
 }
