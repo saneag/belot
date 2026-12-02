@@ -26,6 +26,7 @@ export default function RedoRoundButton() {
     <Tooltip>
       <TooltipTrigger
         onClick={redoRoundScore}
+        aria-label={messages.redoRoundTitle}
         disabled={undoneRoundsScoresCount === 0}
         className="rounded-lg px-4 py-1"
       >

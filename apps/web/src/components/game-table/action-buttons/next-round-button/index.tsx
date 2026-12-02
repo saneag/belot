@@ -33,6 +33,7 @@ export default function NextRoundButton({ setWinner }: NextRoundButtonProps) {
         <Tooltip>
           <TooltipTrigger
             onClick={() => handleDialogOpen(showDialog)}
+            aria-label={messages.nextRoundTitle}
             className="rounded-lg px-4 py-1"
             data-testid="next-round-button"
           >

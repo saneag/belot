@@ -15,7 +15,12 @@ export default function PlayersRandomizer() {
     <div className="absolute flex h-full w-full items-center justify-center">
       <Tooltip>
         <TooltipTrigger asChild>
-          <Button variant="ghost" className="px-2 hover:bg-transparent" onClick={shufflePlayers}>
+          <Button
+            variant="ghost"
+            aria-label={messages.shufflePlayers}
+            className="px-2 hover:bg-transparent"
+            onClick={shufflePlayers}
+          >
             <Shuffle size={16} color="white" />
           </Button>
         </TooltipTrigger>

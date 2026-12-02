@@ -23,6 +23,7 @@ export default function UndoRoundButton() {
     <Tooltip>
       <TooltipTrigger
         onClick={undoRoundScore}
+        aria-label={messages.undoRoundTitle}
         disabled={roundsScoresCount === 1}
         className="rounded-lg px-4 py-1"
       >

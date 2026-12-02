@@ -23,6 +23,7 @@ export default function SkipRoundButton() {
         <Tooltip>
           <TooltipTrigger
             onClick={showDialog}
+            aria-label={messages.skipRoundTitle}
             className="rounded-lg px-4 py-1"
             data-testid="skip-round-button"
           >

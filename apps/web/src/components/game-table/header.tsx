@@ -62,7 +62,12 @@ export default function Header() {
         title={messages.gameResetTitle}
         content={messages.gameResetContent}
         renderShowDialog={(showModal) => (
-          <Button variant="ghost" size="icon" onClick={showModal}>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={messages.gameResetTitle}
+            onClick={showModal}
+          >
             <ArrowLeft className="size-5" />
           </Button>
         )}

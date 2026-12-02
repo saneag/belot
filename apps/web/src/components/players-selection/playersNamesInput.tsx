@@ -1,3 +1,5 @@
+import { useId } from "react";
+
 import { useHandlePlayersNames } from "@belot/hooks";
 import { useLocalization } from "@belot/localizations";
 import { type Player } from "@belot/types";
@@ -17,13 +19,17 @@ export default function PlayersNamesInput({ player }: PlayersNamesInputProps) {
   const playerNameInputLabel = useLocalization("players.names.input.label", [player.id + 1]);
 
   const { isInvalid, handlePlayerNameChange } = useHandlePlayersNames({ player });
+  const inputId = useId();
 
   return (
     <div className="flex flex-col">
       <Field data-invalid={isInvalid} className="w-34 gap-0">
-        <FieldLabel className="ms-2 mb-0.5">{playerNameInputLabel}</FieldLabel>
+        <FieldLabel htmlFor={inputId} className="ms-2 mb-0.5">
+          {playerNameInputLabel}
+        </FieldLabel>
         <InputGroup className="bg-input-field/90 rounded-2xl">
           <InputGroupInput
+            id={inputId}
             aria-invalid={isInvalid}
             className="rounded-2xl ps-2 pe-1"
             maxLength={15}
