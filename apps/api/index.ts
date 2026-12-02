@@ -9,6 +9,7 @@ import setupRoutes from "./routes/index.js";
 
 const app: Application = express();
 
+app.disable("x-powered-by");
 app.use(corsMiddleware);
 app.use(express.json());
 
