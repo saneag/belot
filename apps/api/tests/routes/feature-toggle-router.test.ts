@@ -25,15 +25,48 @@ vi.mock("../../services/feature-toggle-service", () => ({
 
 const app = express();
 app.use(express.json());
+app.use((req, _res, next) => {
+  if (req.header("x-skip-auth") !== "1") {
+    req.headers.authorization = "Bearer test-admin-token";
+  }
+  next();
+});
 app.use("/feature-toggles", featureToggleRouter);
 
 describe("feature toggle router", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    process.env.ADMIN_TOKEN = "test-admin-token";
     mocks.getAllFeatureToggles.mockResolvedValue([]);
     mocks.getFeatureToggleByName.mockResolvedValue(null);
     mocks.createFeatureToggle.mockResolvedValue(undefined);
     mocks.toggleFeature.mockResolvedValue(undefined);
+  });
+
+  it("rejects writes with a missing or wrong admin token", async () => {
+    const missing = await request(app)
+      .post("/feature-toggles")
+      .set("x-skip-auth", "1")
+      .send({ name: "a" });
+    const wrong = await request(app)
+      .post("/feature-toggles/toggle")
+      .set("x-skip-auth", "1")
+      .set("Authorization", "Bearer nope")
+      .send({ name: "a", enabled: true });
+
+    expect(missing.status).toBe(401);
+    expect(wrong.status).toBe(401);
+    expect(mocks.createFeatureToggle).not.toHaveBeenCalled();
+    expect(mocks.toggleFeature).not.toHaveBeenCalled();
+  });
+
+  it("disables writes when ADMIN_TOKEN is not configured", async () => {
+    delete process.env.ADMIN_TOKEN;
+
+    const response = await request(app).post("/feature-toggles").send({ name: "a" });
+
+    expect(response.status).toBe(403);
+    expect(mocks.createFeatureToggle).not.toHaveBeenCalled();
   });
 
   it("returns all feature toggles", async () => {

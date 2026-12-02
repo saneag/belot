@@ -2,6 +2,7 @@ import { type IRouter, Router } from "express";
 
 import { HttpStatus } from "../constants/http-status.js";
 import { BadRequestError } from "../errors/api-error.js";
+import { requireAdminToken } from "../middleware/admin-auth.js";
 import { sendApiError } from "../middleware/error-handler.js";
 import { FeatureToggleService } from "../services/feature-toggle-service.js";
 
@@ -36,7 +37,7 @@ router.get("/isEnabled", async (req, res) => {
   }
 });
 
-router.post("/", async (req, res) => {
+router.post("/", requireAdminToken, async (req, res) => {
   try {
     if (!isJsonObject(req.body)) {
       throw new BadRequestError("Request body must be a valid JSON object");
@@ -68,7 +69,7 @@ router.post("/", async (req, res) => {
   }
 });
 
-router.post("/toggle", async (req, res) => {
+router.post("/toggle", requireAdminToken, async (req, res) => {
   try {
     if (!isJsonObject(req.body)) {
       throw new BadRequestError("Request body must be a valid JSON object");

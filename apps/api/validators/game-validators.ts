@@ -7,6 +7,10 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+function toArray<T>(value: unknown): T[] {
+  return Array.isArray(value) ? (value as T[]) : [];
+}
+
 function validatePlayer(value: unknown, path: string): void {
   if (!isPlainObject(value)) {
     throw new Error(`${path} must be an object`);
@@ -104,7 +108,7 @@ export const GameValidators = {
       .isArray({ min: 2, max: 4 })
       .withMessage("players must be an array of 2 to 4 players"),
     body("players").custom((players: unknown) => {
-      const playerList = players as Array<Record<string, unknown>>;
+      const playerList = toArray<Record<string, unknown>>(players);
       playerList.forEach((p, i) => validatePlayer(p, `players[${i}]`));
       if (playerList.length === 4) {
         const allHaveTeam = playerList.every((player) => typeof player.teamId === "number");
@@ -128,7 +132,7 @@ export const GameValidators = {
       .isArray()
       .withMessage("teams must be an array")
       .custom((teams: unknown) => {
-        (teams as unknown[]).forEach((t, i) => validateTeam(t, `teams[${i}]`));
+        toArray<unknown>(teams).forEach((t, i) => validateTeam(t, `teams[${i}]`));
         return true;
       }),
     body("roundsScores")
@@ -136,14 +140,16 @@ export const GameValidators = {
       .isArray()
       .withMessage("roundsScores must be an array")
       .custom((rounds: unknown) => {
-        (rounds as unknown[]).forEach((r, i) => validateRoundScore(r, `roundsScores[${i}]`));
+        toArray<unknown>(rounds).forEach((r, i) => validateRoundScore(r, `roundsScores[${i}]`));
         return true;
       }),
     body("undoneRoundsScores")
       .optional()
       .isArray()
       .custom((rounds: unknown) => {
-        (rounds as unknown[]).forEach((r, i) => validateRoundScore(r, `undoneRoundsScores[${i}]`));
+        toArray<unknown>(rounds).forEach((r, i) =>
+          validateRoundScore(r, `undoneRoundsScores[${i}]`),
+        );
         return true;
       }),
     body("isFinished").optional().isBoolean(),
@@ -178,14 +184,16 @@ export const GameValidators = {
       .optional()
       .isArray()
       .custom((rounds: unknown) => {
-        (rounds as unknown[]).forEach((r, i) => validateRoundScore(r, `roundsScores[${i}]`));
+        toArray<unknown>(rounds).forEach((r, i) => validateRoundScore(r, `roundsScores[${i}]`));
         return true;
       }),
     body("undoneRoundsScores")
       .optional()
       .isArray()
       .custom((rounds: unknown) => {
-        (rounds as unknown[]).forEach((r, i) => validateRoundScore(r, `undoneRoundsScores[${i}]`));
+        toArray<unknown>(rounds).forEach((r, i) =>
+          validateRoundScore(r, `undoneRoundsScores[${i}]`),
+        );
         return true;
       }),
     body("isFinished").optional().isBoolean(),

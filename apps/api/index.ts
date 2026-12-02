@@ -1,5 +1,6 @@
 import "dotenv/config";
 import express, { type Application } from "express";
+import rateLimit from "express-rate-limit";
 
 import { corsMiddleware } from "./config/cors-middleware.js";
 import setupDb from "./config/setup-db.js";
@@ -10,6 +11,16 @@ import setupRoutes from "./routes/index.js";
 const app: Application = express();
 
 app.disable("x-powered-by");
+app.set("trust proxy", Number(process.env.TRUST_PROXY ?? 0));
+app.use(
+  rateLimit({
+    windowMs: 60_000,
+    limit: 300,
+    standardHeaders: "draft-7",
+    legacyHeaders: false,
+    skip: (req) => req.path === "/health",
+  }),
+);
 app.use(corsMiddleware);
 app.use(express.json());
 

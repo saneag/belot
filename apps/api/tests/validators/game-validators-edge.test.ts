@@ -389,4 +389,13 @@ describe("GameValidators edge cases", () => {
 
     expect(response.status).toBe(400);
   });
+
+  it("does not leak internal errors when arrays are missing", async () => {
+    const app = createPostApp(GameValidators.initGame);
+
+    const response = await request(app).post("/test").send({});
+
+    expect(response.status).toBe(400);
+    expect(JSON.stringify(response.body)).not.toContain("Cannot read properties");
+  });
 });
