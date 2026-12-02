@@ -13,9 +13,7 @@ import {
 } from "@/helpers/versionInfo";
 
 type RemoteState =
-  | { status: "loading" }
-  | { status: "error" }
-  | { status: "ready"; info: BuildInfo };
+  { status: "loading" } | { status: "error" } | { status: "ready"; info: BuildInfo };
 
 function useRemoteBuildInfo(load: () => Promise<BuildInfo>): RemoteState {
   const [state, setState] = useState<RemoteState>({ status: "loading" });

@@ -133,8 +133,7 @@ describe("useGameInitRetry", () => {
     await Promise.resolve();
     mocks.effectCleanup?.();
     const retryOptions = mocks.retryGameInit.mock.calls[0]?.[0] as
-      | { signal: AbortSignal }
-      | undefined;
+      { signal: AbortSignal } | undefined;
     expect(retryOptions?.signal.aborted).toBe(true);
   });
 });
