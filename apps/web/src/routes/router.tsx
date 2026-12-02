@@ -1,6 +1,6 @@
 import { lazy } from "react";
 
-import { createBrowserRouter } from "react-router-dom";
+import { Navigate, createBrowserRouter } from "react-router-dom";
 
 import App from "@/App";
 
@@ -39,6 +39,10 @@ export const router = createBrowserRouter([
       {
         path: "/version",
         element: <VersionPage />,
+      },
+      {
+        path: "*",
+        element: <Navigate to="/" replace />,
       },
     ],
   },

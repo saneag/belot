@@ -5,7 +5,12 @@ import { useLocalization } from "@belot/localizations";
 import { type Player } from "@belot/types";
 
 import { Field, FieldLabel } from "@/components/ui/field";
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "@/components/ui/input-group";
 
 import { X } from "lucide-react";
 
@@ -17,6 +22,7 @@ export interface PlayersNamesInputProps {
 
 export default function PlayersNamesInput({ player }: PlayersNamesInputProps) {
   const playerNameInputLabel = useLocalization("players.names.input.label", [player.id + 1]);
+  const clearLabel = useLocalization("clear.input.button");
 
   const { isInvalid, handlePlayerNameChange } = useHandlePlayersNames({ player });
   const inputId = useId();
@@ -38,13 +44,14 @@ export default function PlayersNamesInput({ player }: PlayersNamesInputProps) {
             onChange={(e) => handlePlayerNameChange(e.target.value)}
             data-testid={`players-names-input-${player.id}`}
           />
-          <InputGroupAddon
-            align="inline-end"
-            hidden={!player.name}
-            onClick={() => handlePlayerNameChange("")}
-            className="cursor-pointer"
-          >
-            <X />
+          <InputGroupAddon align="inline-end" hidden={!player.name}>
+            <InputGroupButton
+              size="icon-xs"
+              aria-label={clearLabel}
+              onClick={() => handlePlayerNameChange("")}
+            >
+              <X />
+            </InputGroupButton>
           </InputGroupAddon>
         </InputGroup>
         <div className="flex flex-col">

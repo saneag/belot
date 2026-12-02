@@ -20,7 +20,7 @@ describe("router", () => {
 
     const rootRoute = router.routes[0];
     expect(rootRoute?.path).toBe("/");
-    expect(rootRoute?.children).toHaveLength(6);
+    expect(rootRoute?.children).toHaveLength(7);
 
     const paths = rootRoute?.children?.map((route) => route.path ?? "index");
     expect(paths).toEqual([
@@ -30,6 +30,7 @@ describe("router", () => {
       "/settings",
       "/dev-tools",
       "/version",
+      "*",
     ]);
   });
 
@@ -45,7 +46,8 @@ describe("router", () => {
 
   it("preloads lazy route components", async () => {
     const lazyElements = router.routes[0]?.children
-      ?.map((route) => route.element)
+      ?.filter((route) => route.path !== "*")
+      .map((route) => route.element)
       .filter((element): element is ReactElement => Boolean(element));
 
     await Promise.all(
