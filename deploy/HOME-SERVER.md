@@ -6,7 +6,7 @@ The initial deployment intentionally starts with empty databases.
 
 ## Deploy updates
 
-Push code to the deployed branch (`dev`), then run on the server:
+Push code to the deployed branch (`main`), then run on the server:
 
 ```bash
 ~/bin/start-belot
@@ -24,7 +24,8 @@ them (in the viewer's timezone) with the API's `/api/version` and the latest suc
 Android APK workflow run from GitHub.
 
 The server checkout is `/home/alex/belot`. Private `.env` contains `DATABASE_URL`,
-`WEB_PORT`, `CORS_ORIGIN`, and the tunnel's port. Never commit it.
+`WEB_PORT`, `CORS_ORIGIN`, and the tunnel's port. Optional `ADMIN_TOKEN` enables
+feature-toggle writes (they return 403 while it is unset). Never commit it.
 The private database settings are in
 `~/.config/home-apps/belot/databases.json`. Production credentials stay on the
 server. The development URL is also retained there for configuring other devices.
