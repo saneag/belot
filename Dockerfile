@@ -38,4 +38,5 @@ CMD ["node", "dist/index.js"]
 
 FROM nginx:stable-alpine AS web
 COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
+COPY deploy/nginx-security-headers.conf /etc/nginx/security-headers.conf
 COPY --from=build /app/apps/web/dist /usr/share/nginx/html

@@ -11,6 +11,12 @@ services:
       DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL in server .env}
       PORT: 3001
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:5173}
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-}
+      TRUST_PROXY: 1
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
     extra_hosts:
       - host.docker.internal:host-gateway
     networks:
@@ -37,6 +43,11 @@ services:
         BUILT_AT: ${BUILT_AT:-}
     ports:
       - "127.0.0.1:${WEB_PORT:-5008}:80"
+    read_only: true
+    tmpfs: [/tmp, /var/cache/nginx, /var/run]
+    cap_drop: [ALL]
+    cap_add: [CHOWN, SETGID, SETUID, NET_BIND_SERVICE]
+    security_opt: [no-new-privileges:true]
     networks: [home-apps]
     depends_on:
       api:
