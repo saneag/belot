@@ -13,6 +13,8 @@ overrides:
   "@types/react": "^19.2.17"
   "@types/react-dom": "^19.2.3"
   decode-uri-component@<0.5.1: ^0.5.1
+  tar@<8.0.2: ^8.0.2
+  postcss@<8.5.23: ^8.5.23
 
 allowBuilds:
   esbuild: false

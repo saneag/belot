@@ -14,7 +14,7 @@ describe("VersionPage", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn((url: string) =>
-        url.includes("github.com")
+        new URL(url).hostname === "github.com"
           ? Promise.resolve({ ok: false, status: 403 })
           : Promise.resolve({
               ok: true,
