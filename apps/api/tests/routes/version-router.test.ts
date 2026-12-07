@@ -30,9 +30,14 @@ describe("version router", () => {
   it("falls back when build info is missing", async () => {
     vi.stubEnv("GIT_COMMIT", "");
     vi.stubEnv("BUILT_AT", "");
+    vi.stubEnv("NODE_ENV", "");
 
     const response = await request(app).get("/version");
 
-    expect(response.body).toMatchObject({ commit: "unknown", builtAt: null });
+    expect(response.body).toMatchObject({
+      commit: "unknown",
+      builtAt: null,
+      environment: "development",
+    });
   });
 });

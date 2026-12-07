@@ -60,4 +60,37 @@ describe("embedded theme", () => {
     expect(readThemeFromMessage(new MessageEvent("message", { data, source: window }))).toBeNull();
     expect(readThemeFromMessage(fromParent)).toBeNull(); // not embedded: parent === window
   });
+
+  it("accepts valid messages from an embedding parent and rejects invalid ones", () => {
+    const parent = {} as Window;
+    const original = Object.getOwnPropertyDescriptor(window, "parent");
+    Object.defineProperty(window, "parent", { value: parent, configurable: true });
+    const message = (data: unknown) => new MessageEvent("message", { data, source: parent });
+
+    try {
+      expect(readThemeFromMessage(message({ type: THEME_MESSAGE_TYPE, theme: "dark" }))).toBe(
+        THEMES.dark,
+      );
+      expect(readThemeFromMessage(message({ type: "other", theme: "dark" }))).toBeNull();
+      expect(readThemeFromMessage(message({ type: THEME_MESSAGE_TYPE, theme: "blue" }))).toBeNull();
+      expect(readThemeFromMessage(message(null))).toBeNull();
+    } finally {
+      if (original) Object.defineProperty(window, "parent", original);
+    }
+  });
+
+  it("ignores an invalid theme query parameter and falls back to storage", () => {
+    localStorage.setItem(StorageKeys.theme, THEMES.dark);
+    window.history.pushState({}, "", "/?theme=blue");
+
+    expect(readInitialTheme()).toBe(THEMES.dark);
+    window.history.pushState({}, "", "/");
+  });
+
+  it("uses light when a light theme is saved even if the system prefers dark", () => {
+    vi.stubGlobal("matchMedia", vi.fn().mockReturnValue({ matches: true }));
+    localStorage.setItem(StorageKeys.theme, THEMES.light);
+
+    expect(readInitialTheme()).toBe(THEMES.light);
+  });
 });

@@ -19,4 +19,12 @@ describe("PostgreSQL feature toggles", () => {
     await FeatureToggleService.createFeatureToggle("'; DROP TABLE games; --");
     expect(query.mock.calls[0]![1]).toEqual(["'; DROP TABLE games; --"]);
   });
+  it("updates and lists toggles", async () => {
+    query.mockResolvedValue({ rows: [{ name: "a", enabled: true }] });
+    await FeatureToggleService.toggleFeature("a", true);
+    expect(query.mock.calls[0]![1]).toEqual(["a", true]);
+    expect(await FeatureToggleService.getAllFeatureToggles()).toEqual([
+      { name: "a", enabled: true },
+    ]);
+  });
 });

@@ -22,4 +22,16 @@ describe("GameTableScreen", () => {
     expect(screen.getByText("Header")).toBeTruthy();
     expect(screen.getByText("GameTable")).toBeTruthy();
   });
+
+  it("shows an Android toast when game initialisation fails", async () => {
+    const { useGameInitRetry } = await import("@belot/hooks");
+    const { ToastAndroid } = await import("react-native");
+    const { default: GameTableScreen } = await import("@/app/game-table");
+    render(<GameTableScreen />);
+
+    const options = vi.mocked(useGameInitRetry).mock.calls.at(-1)![0];
+    options.handleCatchError(new Error("offline"));
+
+    expect(ToastAndroid.showWithGravity).toHaveBeenCalled();
+  });
 });

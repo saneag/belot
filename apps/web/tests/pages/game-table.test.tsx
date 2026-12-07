@@ -6,7 +6,10 @@ import { describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   useLoadGameData: vi.fn<(options: { getFromStorage: (key: string) => unknown }) => void>(),
   useGameInitRetry: vi.fn(),
+  toastError: vi.fn(),
 }));
+
+vi.mock("sonner", () => ({ toast: { error: mocks.toastError } }));
 
 vi.mock("@belot/hooks", () => ({
   useLoadGameData: (options: { getFromStorage: (key: string) => unknown }) => {
@@ -39,5 +42,16 @@ describe("GameTablePage", () => {
 
     expect(screen.getByText("Header")).toBeTruthy();
     expect(screen.getByText("Game table")).toBeTruthy();
+  });
+
+  it("shows a toast when game initialisation fails", () => {
+    render(<GameTablePage />);
+
+    const options = mocks.useGameInitRetry.mock.calls.at(-1)?.[0] as {
+      handleCatchError: () => void;
+    };
+    options.handleCatchError();
+
+    expect(mocks.toastError).toHaveBeenCalled();
   });
 });

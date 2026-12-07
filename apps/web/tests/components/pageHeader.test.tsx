@@ -9,4 +9,12 @@ describe("PageHeader", () => {
 
     expect(screen.getByRole("heading", { name: "Settings" })).toBeTruthy();
   });
+
+  it("sets the document title and restores it on unmount", () => {
+    const { unmount } = render(<PageHeader title="Settings" />);
+
+    expect(document.title).toBe("Settings | Belot score");
+    unmount();
+    expect(document.title).toBe("Belot score");
+  });
 });

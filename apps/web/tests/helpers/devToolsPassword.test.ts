@@ -8,4 +8,12 @@ describe("getDevToolsPassword", () => {
 
     expect(getDevToolsPassword()).toBe("secret-from-env");
   });
+
+  it("falls back to an empty string when unset", async () => {
+    vi.stubEnv("VITE_DEV_TOOLS_PASSWORD", undefined);
+
+    const { getDevToolsPassword } = await import("@/helpers/devToolsPassword");
+
+    expect(getDevToolsPassword()).toBe("");
+  });
 });

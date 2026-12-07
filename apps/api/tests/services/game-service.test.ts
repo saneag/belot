@@ -38,4 +38,29 @@ describe("PostgreSQL games", () => {
     });
     expect(query.mock.calls[1]![1]).toEqual([1, 1]);
   });
+  it("creates a game with defaults", async () => {
+    const date = new Date("2026-01-01");
+    query.mockResolvedValue({ rows: [{ id: "x", data: {}, created_at: date, updated_at: date }] });
+    const game = await GameService.initGame({ players: [], mode: "classic", teams: [] } as never);
+    const [sql, params] = query.mock.calls[0] as [string, unknown[]];
+    expect(sql).toContain("INSERT INTO games");
+    expect(params[0]).toMatch(/^[a-f\d]{24}$/);
+    expect(params[1]).toMatchObject({ dealer: null, roundsScores: [], isFinished: false });
+    expect(game.id).toBe("x");
+  });
+  it("falls back to the stored game for an empty patch", async () => {
+    query.mockResolvedValue({ rows: [] });
+    expect(await GameService.updateGameById("507f1f77bcf86cd799439011", {})).toBeNull();
+    expect(query.mock.calls[0]![0]).toContain("SELECT");
+  });
+  it("returns the mapped game when found or updated", async () => {
+    const date = new Date("2026-01-01");
+    query.mockResolvedValue({
+      rows: [{ id: "x", data: { mode: "classic" }, created_at: date, updated_at: date }],
+    });
+    const id = "507F1F77BCF86CD799439011";
+    expect(await GameService.getGameById(id)).toMatchObject({ mode: "classic" });
+    expect(query.mock.calls[0]![1]).toEqual([id.toLowerCase()]);
+    expect((await GameService.updateGameById(id, { isFinished: true }))?.id).toBe("x");
+  });
 });

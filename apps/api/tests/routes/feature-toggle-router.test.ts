@@ -252,4 +252,39 @@ describe("feature toggle router", () => {
     expect(response.status).toBe(500);
     expect(response.body).toEqual({ message: "Internal server error" });
   });
+
+  it("returns 400 when the request has no parsed body", async () => {
+    const bare = express();
+    bare.use((req, _res, next) => {
+      req.headers.authorization = "Bearer test-admin-token";
+      next();
+    });
+    bare.use("/feature-toggles", featureToggleRouter);
+
+    const response = await request(bare).post("/feature-toggles").send({ name: "x" });
+
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual({ message: "Request body must be a valid JSON object" });
+  });
+
+  it("returns 400 when the body is a JSON array", async () => {
+    const response = await request(app).post("/feature-toggles").send([1]);
+
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual({ message: "Request body must be a valid JSON object" });
+  });
+
+  it("returns 400 when the body is a non-object value", async () => {
+    const bare = express();
+    bare.use((req, _res, next) => {
+      req.headers.authorization = "Bearer test-admin-token";
+      req.body = "text";
+      next();
+    });
+    bare.use("/feature-toggles", featureToggleRouter);
+
+    const response = await request(bare).post("/feature-toggles");
+
+    expect(response.status).toBe(400);
+  });
 });

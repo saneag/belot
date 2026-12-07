@@ -136,4 +136,24 @@ describe("useGameInitRetry", () => {
       { signal: AbortSignal } | undefined;
     expect(retryOptions?.signal.aborted).toBe(true);
   });
+
+  it("passes the pending initialization to the mutation", async () => {
+    const pending = { players: [], mode: "classic", teams: [], dealer: null };
+    mocks.retryGameInit.mockImplementation(
+      async ({ initGame }: { initGame: () => Promise<unknown> }) => {
+        await initGame();
+      },
+    );
+    const { useGameInitRetry } = await import("../src/useGameInitRetry");
+
+    useGameInitRetry({
+      getFromStorage: mocks.getFromStorage,
+      setToStorage: mocks.setToStorage,
+      getApiBaseUrl: () => "https://api.example",
+      handleCatchError: mocks.handleCatchError,
+    });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(mocks.mutateAsync).toHaveBeenCalledWith(pending);
+  });
 });

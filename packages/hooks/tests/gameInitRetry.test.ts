@@ -98,6 +98,35 @@ describe("retryGameInit", () => {
     expect(onFailure).toHaveBeenCalledOnce();
     expect(onFailure).toHaveBeenCalledWith(error);
   });
+  it("skips callbacks when aborted during an attempt", async () => {
+    const controller = new AbortController();
+    const onSuccess = vi.fn();
+    const onFailure = vi.fn();
+
+    await retryGameInit({
+      initGame: () => {
+        controller.abort();
+        return Promise.resolve({ id: "game-1" });
+      },
+      onSuccess,
+      onFailure,
+      signal: controller.signal,
+    });
+    const failing = new AbortController();
+    await retryGameInit({
+      initGame: () => {
+        failing.abort();
+        return Promise.reject(new Error("down"));
+      },
+      onSuccess,
+      onFailure,
+      signal: failing.signal,
+      now: vi.fn().mockReturnValueOnce(0).mockReturnValue(GAME_INIT_RETRY_TIMEOUT_MS),
+    });
+
+    expect(onSuccess).not.toHaveBeenCalled();
+    expect(onFailure).not.toHaveBeenCalled();
+  });
 });
 
 describe("parsePendingGameInit", () => {
