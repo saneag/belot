@@ -23,6 +23,7 @@ overrides:
   postcss@<8.5.23: ^8.5.23
   minimatch@>=7 <11.0.8: ^11.0.8
   glob@>=9 <14.0.6: ^14.0.6
+  babel-plugin-module-resolver>glob: 7.2.3
 
 importers:
   .:
@@ -16522,7 +16523,7 @@ snapshots:
   babel-plugin-module-resolver@5.0.3:
     dependencies:
       find-babel-config: 2.1.2
-      glob: 14.0.7
+      glob: 7.2.3
       pkg-up: 3.1.0
       reselect: 4.1.8
       resolve: 1.22.14
