@@ -19,11 +19,12 @@ COPY packages/vitest-config/package.json packages/vitest-config/
 RUN pnpm install --frozen-lockfile --ignore-scripts
 COPY . .
 RUN pnpm --filter @belot/api build
-RUN pnpm --filter @belot/api --prod deploy --legacy --offline --config.node-linker=isolated /runtime
 # Commit and time change on every deploy, so keep them below the steps that can stay cached.
 ARG GIT_COMMIT=unknown
 ARG BUILT_AT=
 RUN VITE_APP_COMMIT=$GIT_COMMIT VITE_APP_BUILT_AT=$BUILT_AT pnpm --filter @belot/web build
+# Must stay last: it rewrites node_modules, which breaks any later pnpm command.
+RUN pnpm --filter @belot/api --prod deploy --legacy --offline --config.node-linker=isolated /runtime
 
 FROM node:24-bookworm-slim AS api
 ARG GIT_COMMIT=unknown
