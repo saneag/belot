@@ -19,19 +19,23 @@ COPY packages/vitest-config/package.json packages/vitest-config/
 RUN pnpm install --frozen-lockfile --ignore-scripts
 COPY . .
 RUN pnpm --filter @belot/api build
-# Commit and time change on every deploy, so keep them below the steps that can stay cached.
+
+# Separate branch: it rewrites node_modules, which would break the web build if they shared a stage.
+FROM build AS api-runtime
+RUN pnpm --filter @belot/api --prod deploy --legacy --offline --config.node-linker=isolated /runtime
+
+FROM build AS web-build
+# Commit and time change on every deploy, so only this branch re-runs.
 ARG GIT_COMMIT=unknown
 ARG BUILT_AT=
 RUN VITE_APP_COMMIT=$GIT_COMMIT VITE_APP_BUILT_AT=$BUILT_AT pnpm --filter @belot/web build
-# Must stay last: it rewrites node_modules, which breaks any later pnpm command.
-RUN pnpm --filter @belot/api --prod deploy --legacy --offline --config.node-linker=isolated /runtime
 
 FROM node:24-bookworm-slim AS api
 ARG GIT_COMMIT=unknown
 ARG BUILT_AT=
 ENV NODE_ENV=production PORT=3001 GIT_COMMIT=$GIT_COMMIT BUILT_AT=$BUILT_AT
 WORKDIR /app
-COPY --from=build /runtime/node_modules ./node_modules
+COPY --from=api-runtime /runtime/node_modules ./node_modules
 COPY --from=build /app/apps/api/dist ./dist
 COPY --from=build /app/apps/api/package.json ./package.json
 USER node
@@ -41,4 +45,4 @@ CMD ["node", "dist/index.js"]
 FROM nginx:stable-alpine AS web
 COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
 COPY deploy/nginx-security-headers.conf /etc/nginx/security-headers.conf
-COPY --from=build /app/apps/web/dist /usr/share/nginx/html
+COPY --from=web-build /app/apps/web/dist /usr/share/nginx/html
