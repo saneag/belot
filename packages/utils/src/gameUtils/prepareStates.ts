@@ -13,9 +13,10 @@ import {
 
 import { getDefaultRoundPoints } from "../pointsTypeHelpers";
 
-const getTeamsFromState = (
-  state: Partial<RoundSlice> & Partial<PlayersSlice> & Partial<GameSlice>,
-): Team[] => {
+/** Any combination of the store slices needed to build a round row. */
+type PreparableState = Partial<RoundSlice> & Partial<PlayersSlice> & Partial<GameSlice>;
+
+const getTeamsFromState = (state: PreparableState): Team[] => {
   if (state.teams && state.teams.length > 0) {
     return state.teams;
   }
@@ -27,9 +28,7 @@ const getTeamsFromState = (
   return [];
 };
 
-const preparePlayersScores = (
-  state: Partial<RoundSlice> & Partial<PlayersSlice> & Partial<GameSlice>,
-): PlayerScore[] => {
+const preparePlayersScores = (state: PreparableState): PlayerScore[] => {
   const mode = state.mode;
   const lastRoundScore = state.roundsScores?.at(-1);
   const players = state.players;
@@ -57,9 +56,7 @@ const preparePlayersScores = (
   return newPlayersScore;
 };
 
-const prepareTeamsScores = (
-  state: Partial<RoundSlice> & Partial<PlayersSlice> & Partial<GameSlice>,
-): TeamScore[] => {
+const prepareTeamsScores = (state: PreparableState): TeamScore[] => {
   const { mode, roundsScores } = state;
   const teams = getTeamsFromState(state);
   const lastRoundScore = roundsScores?.at(-1);
@@ -87,9 +84,8 @@ const prepareTeamsScores = (
   return newTeamsScore;
 };
 
-export const prepareEmptyRoundScoreRow = (
-  state: Partial<RoundSlice> & Partial<PlayersSlice> & Partial<GameSlice>,
-): RoundScore => {
+/** Builds the next round row: zeroed scores that carry over bolts and totals from the last round. */
+export const prepareEmptyRoundScoreRow = (state: PreparableState): RoundScore => {
   const lastRoundScore = state.roundsScores?.at(-1);
   const pointsType = state.pointsType ?? POINTS_TYPE[0].id;
 
@@ -102,9 +98,10 @@ export const prepareEmptyRoundScoreRow = (
   };
 };
 
+/** Fills in missing player/team scores of a round using a freshly prepared row as template. */
 export const repairRoundScoreScores = (
   roundScore: RoundScore,
-  state: Partial<RoundSlice> & Partial<PlayersSlice> & Partial<GameSlice>,
+  state: PreparableState,
 ): RoundScore => {
   const previousRounds = state.roundsScores?.slice(0, -1) ?? [];
   const template = prepareEmptyRoundScoreRow({ ...state, roundsScores: previousRounds });
@@ -117,6 +114,7 @@ export const repairRoundScoreScores = (
   };
 };
 
+/** Resets the previous round row (scores to 0) so it can be played again after an undo. */
 export const preparePreviousRoundScoreRow = (
   previousRoundScore: RoundScore,
   undoneRoundScore: RoundScore,
@@ -137,6 +135,7 @@ export const preparePreviousRoundScoreRow = (
   };
 };
 
+/** Creates the two teams (seats 1+3 and 2+4) for teams mode; none for classic. */
 export const prepareTeams = (players: Player[], mode: GameMode): Team[] => {
   return mode === GameMode.classic
     ? []
