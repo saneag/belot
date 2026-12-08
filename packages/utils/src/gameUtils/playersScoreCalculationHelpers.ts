@@ -200,16 +200,20 @@ export const sumOpponentPlayersScores = ({
   return sumScores;
 };
 
+/** Returns the non-round player with the highest score (first one wins ties), optionally rounded. */
 const getPlayerWithHighestScore = (
   playersScores: PlayerScore[],
   roundPlayer: Player | null,
   shouldRoundScore?: boolean,
   pointsType: string = POINTS_TYPE[0].id,
 ): PlayerScore | undefined => {
-  const playerWithHighestScore = playersScores
-    .filter((playerScore) => playerScore.playerId !== roundPlayer?.id)
-    .sort((a, b) => b.score - a.score)
-    .at(0);
+  const playerWithHighestScore = playersScores.reduce<PlayerScore | undefined>(
+    (highest, playerScore) =>
+      playerScore.playerId !== roundPlayer?.id && (!highest || playerScore.score > highest.score)
+        ? playerScore
+        : highest,
+    undefined,
+  );
 
   if (playerWithHighestScore && shouldRoundScore) {
     return {
