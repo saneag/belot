@@ -11,6 +11,10 @@ export class ApiError extends Error {
 
 export const DEFAULT_API_TIMEOUT_MS = 5_000;
 
+/**
+ * `fetch` wrapper with a 5s timeout and JSON parsing.
+ * Throws `ApiError` on non-2xx responses and timeouts (408). `T` is trusted, not validated.
+ */
 export async function apiFetch<T>(url: string, init?: RequestInit): Promise<T> {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => {
