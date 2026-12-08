@@ -56,6 +56,13 @@ const handleTeamsScoreChange = ({
   };
 };
 
+/** Clamps a typed score between 0 and the maximum the opponent (or team) can still receive. */
+const clampScore = (value: number, max: number) => Math.max(0, Math.min(value, max));
+
+/**
+ * Applies a new score for one opponent and rebalances the rest of the round
+ * (classic: the round player gets the remainder; teams: the other team gets the difference).
+ */
 export const handleRoundScoreChange = <T extends PlayerScore | TeamScore>({
   gameMode,
   newScoreValue,
@@ -63,35 +70,24 @@ export const handleRoundScoreChange = <T extends PlayerScore | TeamScore>({
   opponent,
   roundPlayer,
 }: CalculateRoundScoreProps<T>): RoundScore => {
-  let roundScore = { ...prevRoundScore };
-
-  const { totalRoundScore } = roundScore;
-
-  const opponentsScores = sumOpponentPlayersScores({
-    roundScore,
-    roundPlayer,
-    currentOpponent: opponent,
-  });
-
-  const scoreValue =
-    gameMode === GameMode.teams
-      ? Math.max(0, Math.min(newScoreValue, totalRoundScore))
-      : Math.max(0, Math.min(newScoreValue, opponentsScores));
-
-  if (gameMode === GameMode.classic) {
-    roundScore = handlePlayersScoreChange({
-      newScoreValue: scoreValue,
-      prevRoundScore,
-      opponent: opponent as PlayerScore,
-      roundPlayer,
-    });
-  } else {
-    roundScore = handleTeamsScoreChange({
-      newScoreValue: scoreValue,
+  if (gameMode === GameMode.teams) {
+    return handleTeamsScoreChange({
+      newScoreValue: clampScore(newScoreValue, prevRoundScore.totalRoundScore),
       prevRoundScore,
       opponent: opponent as TeamScore,
     });
   }
 
-  return roundScore;
+  const opponentsScores = sumOpponentPlayersScores({
+    roundScore: prevRoundScore,
+    roundPlayer,
+    currentOpponent: opponent,
+  });
+
+  return handlePlayersScoreChange({
+    newScoreValue: clampScore(newScoreValue, opponentsScores),
+    prevRoundScore,
+    opponent: opponent as PlayerScore,
+    roundPlayer,
+  });
 };
