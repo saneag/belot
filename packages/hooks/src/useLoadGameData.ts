@@ -2,14 +2,10 @@ import { useEffect, useRef, useState } from "react";
 
 import { StorageKeys } from "@belot/constants";
 import { useGameStore } from "@belot/store";
-import { GameMode, type Player, type RoundScore } from "@belot/types";
-import {
-  applyDefaultTotalRoundScore,
-  getDefaultPointsType,
-  parseStoredPointsType,
-  repairRoundScoreScores,
-} from "@belot/utils";
+import type { Player, RoundScore } from "@belot/types";
+import { getDefaultPointsType, parseStoredPointsType } from "@belot/utils";
 
+import { restoreRoundsScores } from "./restoreRoundsScores";
 import { useIsPointsTypeEnabled } from "./usePointsTypeFeature";
 import type { Settings } from "./useSettings";
 
@@ -111,25 +107,11 @@ export function useLoadGameData({
         if (storagePlayers && storageDealer && storageRoundsScores) {
           const parsedPlayers = JSON.parse(storagePlayers) as Player[];
           const parsedDealer = JSON.parse(storageDealer) as Player;
-          let parsedRoundsScores = JSON.parse(storageRoundsScores) as RoundScore[];
-
-          if (parsedRoundsScores.length > 0) {
-            const lastRoundIndex = parsedRoundsScores.length - 1;
-            const gameMode = parsedPlayers.length === 4 ? GameMode.teams : GameMode.classic;
-
-            parsedRoundsScores = [
-              ...parsedRoundsScores.slice(0, lastRoundIndex),
-              applyDefaultTotalRoundScore(
-                repairRoundScoreScores(parsedRoundsScores[lastRoundIndex], {
-                  players: parsedPlayers,
-                  mode: gameMode,
-                  pointsType: parsedPointsType,
-                  roundsScores: parsedRoundsScores,
-                }),
-                parsedPointsType,
-              ),
-            ];
-          }
+          const parsedRoundsScores = restoreRoundsScores(
+            JSON.parse(storageRoundsScores) as RoundScore[],
+            parsedPlayers,
+            parsedPointsType,
+          );
 
           if (shouldSetData) {
             setPlayers(parsedPlayers);
