@@ -1,98 +1,20 @@
+import type { GameMode } from "@belot/types";
+
 import { NextFunction, Request, Response } from "express";
 import { body, param, query, validationResult } from "express-validator";
 
 import { HttpStatus } from "../constants/http-status.js";
+import {
+  isPlainObject,
+  toArray,
+  validatePlayer,
+  validatePlayerField,
+  validateRoundScoresField,
+  validateTeam,
+} from "./game-shapes.js";
 
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function toArray<T>(value: unknown): T[] {
-  return Array.isArray(value) ? (value as T[]) : [];
-}
-
-function validatePlayer(value: unknown, path: string): void {
-  if (!isPlainObject(value)) {
-    throw new Error(`${path} must be an object`);
-  }
-  if (typeof value.id !== "number") {
-    throw new Error(`${path}.id must be a number`);
-  }
-  if (typeof value.name !== "string") {
-    throw new Error(`${path}.name must be a string`);
-  }
-  if (value.teamId !== undefined && typeof value.teamId !== "number") {
-    throw new Error(`${path}.teamId must be a number when provided`);
-  }
-}
-
-function validateTeam(value: unknown, path: string): void {
-  if (!isPlainObject(value)) {
-    throw new Error(`${path} must be an object`);
-  }
-  if (typeof value.id !== "number") {
-    throw new Error(`${path}.id must be a number`);
-  }
-  if (typeof value.name !== "string") {
-    throw new Error(`${path}.name must be a string`);
-  }
-  if (!Array.isArray(value.playersIds)) {
-    throw new Error(`${path}.playersIds must be an array`);
-  }
-  if (!value.playersIds.every((id: unknown) => typeof id === "number")) {
-    throw new Error(`${path}.playersIds must contain only numbers`);
-  }
-}
-
-function validateBaseScore(value: unknown, path: string): void {
-  if (!isPlainObject(value)) {
-    throw new Error(`${path} must be an object`);
-  }
-  for (const key of ["id", "score", "boltCount", "totalScore"] as const) {
-    if (typeof value[key] !== "number") {
-      throw new Error(`${path}.${key} must be a number`);
-    }
-  }
-}
-
-function validatePlayerScore(value: unknown, path: string): void {
-  validateBaseScore(value, path);
-  const o = value as Record<string, unknown>;
-  if (typeof o.playerId !== "number") {
-    throw new Error(`${path}.playerId must be a number`);
-  }
-}
-
-function validateTeamScore(value: unknown, path: string): void {
-  validateBaseScore(value, path);
-  const o = value as Record<string, unknown>;
-  if (typeof o.teamId !== "number") {
-    throw new Error(`${path}.teamId must be a number`);
-  }
-}
-
-function validateRoundScore(value: unknown, path: string): void {
-  if (!isPlainObject(value)) {
-    throw new Error(`${path} must be an object`);
-  }
-  if (typeof value.id !== "number") {
-    throw new Error(`${path}.id must be a number`);
-  }
-  if (typeof value.totalRoundScore !== "number") {
-    throw new Error(`${path}.totalRoundScore must be a number`);
-  }
-  if (!Array.isArray(value.playersScores)) {
-    throw new Error(`${path}.playersScores must be an array`);
-  }
-  value.playersScores.forEach((row, i) => validatePlayerScore(row, `${path}.playersScores[${i}]`));
-  if (!Array.isArray(value.teamsScores)) {
-    throw new Error(`${path}.teamsScores must be an array`);
-  }
-  value.teamsScores.forEach((row, i) => validateTeamScore(row, `${path}.teamsScores[${i}]`));
-  if (value.roundPlayer !== undefined && value.roundPlayer !== null) {
-    validatePlayer(value.roundPlayer, `${path}.roundPlayer`);
-  }
-}
+/** Type-only link to `GameMode`: the compiler fails here if the shared enum values change. */
+const GAME_MODES = ["classic", "teams"] as const satisfies readonly `${GameMode}`[];
 
 function sendValidationErrors(req: Request, res: Response, next: NextFunction): Response | void {
   const errors = validationResult(req);
@@ -120,14 +42,9 @@ export const GameValidators = {
     }),
     body("mode")
       .isString()
-      .isIn(["classic", "teams"])
+      .isIn(GAME_MODES)
       .withMessage("mode must be either 'classic' or 'teams'"),
-    body("dealer")
-      .optional({ values: "null" })
-      .custom((v: unknown) => {
-        validatePlayer(v, "dealer");
-        return true;
-      }),
+    body("dealer").optional({ values: "null" }).custom(validatePlayerField("dealer")),
     body("teams")
       .isArray()
       .withMessage("teams must be an array")
@@ -139,19 +56,11 @@ export const GameValidators = {
       .optional()
       .isArray()
       .withMessage("roundsScores must be an array")
-      .custom((rounds: unknown) => {
-        toArray<unknown>(rounds).forEach((r, i) => validateRoundScore(r, `roundsScores[${i}]`));
-        return true;
-      }),
+      .custom(validateRoundScoresField("roundsScores")),
     body("undoneRoundsScores")
       .optional()
       .isArray()
-      .custom((rounds: unknown) => {
-        toArray<unknown>(rounds).forEach((r, i) =>
-          validateRoundScore(r, `undoneRoundsScores[${i}]`),
-        );
-        return true;
-      }),
+      .custom(validateRoundScoresField("undoneRoundsScores")),
     body("isFinished").optional().isBoolean(),
     sendValidationErrors,
   ],
@@ -174,28 +83,12 @@ export const GameValidators = {
       }
       return true;
     }),
-    body("dealer")
-      .optional({ values: "null" })
-      .custom((v: unknown) => {
-        validatePlayer(v, "dealer");
-        return true;
-      }),
-    body("roundsScores")
-      .optional()
-      .isArray()
-      .custom((rounds: unknown) => {
-        toArray<unknown>(rounds).forEach((r, i) => validateRoundScore(r, `roundsScores[${i}]`));
-        return true;
-      }),
+    body("dealer").optional({ values: "null" }).custom(validatePlayerField("dealer")),
+    body("roundsScores").optional().isArray().custom(validateRoundScoresField("roundsScores")),
     body("undoneRoundsScores")
       .optional()
       .isArray()
-      .custom((rounds: unknown) => {
-        toArray<unknown>(rounds).forEach((r, i) =>
-          validateRoundScore(r, `undoneRoundsScores[${i}]`),
-        );
-        return true;
-      }),
+      .custom(validateRoundScoresField("undoneRoundsScores")),
     body("isFinished").optional().isBoolean(),
     sendValidationErrors,
   ],
