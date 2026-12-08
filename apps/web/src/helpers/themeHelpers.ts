@@ -15,7 +15,7 @@ export const applyTheme = (theme: THEMES) => {
 
 export const readInitialTheme = (): THEMES => {
   const embeddedTheme = new URLSearchParams(window.location.search).get("theme");
-  const savedTheme = getFromStorage(StorageKeys.theme) as THEMES | null;
+  const savedTheme = getFromStorage(StorageKeys.theme);
   const systemPrefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
   const dark = isTheme(embeddedTheme)
     ? embeddedTheme === THEMES.dark

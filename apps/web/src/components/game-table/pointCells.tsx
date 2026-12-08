@@ -14,7 +14,8 @@ interface PointCellsProps {
   gameMode: GameMode;
 }
 
-const getWebCurrentScoreColor = (
+/** Tailwind text color for a score cell: green/red when the shared rule says so, else none. */
+const getScoreTextClass = (
   score: Parameters<typeof getCurrentScoreColor>[0],
   pointsType: string,
 ) => {
@@ -45,7 +46,7 @@ export default function PointCells({ roundScore, gameMode }: PointCellsProps) {
           </div>
           {score.score ? (
             <span
-              className={`absolute top-0 right-0.5 text-xs ${getWebCurrentScoreColor(score, pointsType)}`}
+              className={`absolute top-0 right-0.5 text-xs ${getScoreTextClass(score, pointsType)}`}
               data-testid={`current-round-score-${score.id}`}
             >
               {getCurrentScore(score, pointsType)}
