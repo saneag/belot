@@ -67,6 +67,16 @@ const getPlayerWithHighestScore = (
 
 ---
 
-### Tasks 2-15
+### Outcomes
 
-Follow the slice table in the spec. Before each one, read the target files, write a short per-slice plan in chat (files, extraction boundaries, merge-vs-separate decisions using the divergence rule), get your go-ahead, then implement with the same verify-and-commit cycle as Task 1.
+Done: 1, 2, 3, 5-6 (extracted `restoreRoundsScores` and `persistFinishedRound`), 8 (JSDoc only), 9, 13, 14.
+Slice 4 was reduced to a type alias and JSDoc, since both files are under 200 lines.
+
+Skipped on purpose:
+
+- 5: runtime validation of stored JSON would change behavior for malformed data.
+- 7: the per-second re-render in `useDevToolsAuth` is intended; the UI shows the countdown.
+- 10: the atomic toggle query needs a new service API and test rewrites, for an admin-only endpoint.
+- 11, 15: web and mobile helpers differ per platform, and the shared logic already lives in `packages/*`.
+- 12: `ui/field.tsx` is a shadcn primitive, like the excluded mobile `ui/*`.
+- 14 (partial): `window.innerHeight` and the `Object.keys` cast were left as they are.
