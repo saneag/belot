@@ -4,11 +4,17 @@ import { InterfaceTooltipProps } from "@gluestack-ui/core/lib/esm/tooltip/creato
 
 import { Tooltip, TooltipContent, TooltipText } from "./ui/tooltip";
 
+interface PressHandlers {
+  onPress?: () => void;
+  onLongPress?: () => void;
+  onPressOut?: () => void;
+}
+
 interface ButtonWithTooltipProps {
   tooltipProps?: Omit<InterfaceTooltipProps, "trigger">;
   tooltipText: string;
   tooltipTextClassName?: string;
-  button: ReactElement<Record<string, any>>;
+  button: ReactElement<PressHandlers>;
 }
 
 export default function ExtendedTooltip({

@@ -4,7 +4,7 @@ import { BackHandler } from "react-native";
 
 import { useFocusEffect } from "expo-router";
 
-export const usePreventBackPress = (onBackPressCallback: () => undefined) => {
+export const usePreventBackPress = (onBackPressCallback: () => void) => {
   useFocusEffect(
     useCallback(() => {
       const onBackPress = () => {

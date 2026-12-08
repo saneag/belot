@@ -1,5 +1,3 @@
-import { useMemo } from "react";
-
 import { useGetTableHeaderDealerBackground } from "@belot/hooks";
 import { useGameStore } from "@belot/store";
 
@@ -18,7 +16,7 @@ export default function TableHeaderWrapper() {
   const roundScores = useGameStore((state) =>
     Array.isArray(state.roundsScores) ? state.roundsScores : [],
   );
-  const roundsCount = useMemo(() => roundScores.length, [roundScores.length]);
+  const roundsCount = roundScores.length;
 
   return (
     <TableHeader>
