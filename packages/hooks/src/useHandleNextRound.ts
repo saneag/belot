@@ -1,6 +1,6 @@
 import { type Dispatch, type SetStateAction, useCallback, useState } from "react";
 
-import { POINTS_TYPE, StorageKeys } from "@belot/constants";
+import { POINTS_TYPE, type StorageKeys } from "@belot/constants";
 import { useGameStore } from "@belot/store";
 import type { Player, RoundScore, Team } from "@belot/types";
 import {
@@ -9,11 +9,10 @@ import {
   checkForGameWinner,
   convertRoundScoreForPointsType,
   getDefaultRoundPoints,
-  prepareEmptyRoundScoreRow,
   repairRoundScoreScores,
-  setNextDealer,
 } from "@belot/utils";
 
+import { persistFinishedRound } from "./persistFinishedRound";
 import { useIsPointsTypeEnabled } from "./usePointsTypeFeature";
 
 interface UseHandleNextRoundProps {
@@ -96,39 +95,16 @@ export const useHandleNextRound = ({ setWinner, setToLocalStorage }: UseHandleNe
       ),
     );
 
-    const { id: roundScoreId, ...restCalculatedRoundScore } = calculatedRoundScore;
-
-    const roundToUpdateIndex = roundsScores.findIndex((rs) => rs.id === roundScoreId);
-
-    if (roundToUpdateIndex === -1) return;
-
-    const updatedRoundsScores = [...roundsScores];
-
-    updatedRoundsScores[roundToUpdateIndex] = {
-      ...updatedRoundsScores[roundToUpdateIndex],
-      ...restCalculatedRoundScore,
-    };
-
-    const newEmptyRow = prepareEmptyRoundScoreRow({
+    persistFinishedRound({
+      calculatedRoundScore,
+      roundsScores,
       players,
       teams,
       mode: gameMode,
       pointsType,
-      roundsScores: updatedRoundsScores,
-    });
-
-    setToLocalStorage(
-      StorageKeys.roundsScores,
-      JSON.stringify([...updatedRoundsScores, newEmptyRow]),
-    );
-
-    const { dealer: nextDealer } = setNextDealer({
-      players,
-      roundsScores: [...updatedRoundsScores, newEmptyRow],
       dealer,
+      setToLocalStorage,
     });
-
-    setToLocalStorage(StorageKeys.dealer, JSON.stringify(nextDealer));
   }, [
     activePointsType,
     dealer,
