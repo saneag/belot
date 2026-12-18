@@ -11,7 +11,8 @@ services:
       DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL in server .env}
       PORT: 3001
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:5173}
-      ADMIN_TOKEN: ${ADMIN_TOKEN:-}
+      TOGGLE_CTRL_API_URL: ${TOGGLE_CTRL_API_URL:-http://toggle-ctrl-api:5000/api}
+      TOGGLE_CTRL_SERVER_KEY: ${TOGGLE_CTRL_SERVER_KEY:-}
       TRUST_PROXY: 1
     read_only: true
     tmpfs: [/tmp]

@@ -2,7 +2,6 @@ import { render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
-  push: vi.fn(),
   pendingReset: false,
   reset: vi.fn(),
   transitionCallback: null as null | (() => void),
@@ -15,7 +14,6 @@ vi.mock("expo-router", () => ({
       return vi.fn();
     }),
   }),
-  useRouter: () => ({ push: mocks.push }),
 }));
 
 vi.mock("@belot/store", () => ({
@@ -45,16 +43,6 @@ describe("StartingScreen", () => {
     expect(screen.getByText("Belot-score")).toBeTruthy();
     expect(screen.getByText("New game")).toBeTruthy();
     expect(screen.getByText("Settings")).toBeTruthy();
-  });
-
-  it("opens dev tools from the hidden brand long press", async () => {
-    const { fireEvent } = await import("@testing-library/react");
-    const { default: StartingScreen } = await import("@/app/starting-screen");
-    render(<StartingScreen />);
-
-    fireEvent.doubleClick(screen.getByText("Belot-score"));
-
-    expect(mocks.push).toHaveBeenCalledWith("/dev-tools");
   });
 
   it("does not reset after transition when reset is not pending", async () => {

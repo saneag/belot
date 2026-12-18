@@ -1,82 +1,33 @@
-import { type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
+import { type ReactNode, useMemo } from "react";
 
-import { type FeatureToggleName, StorageKeys } from "@belot/constants";
+import { useFeatureToggleSnapshot } from "@belot/api-client";
+import { FEATURE_TOGGLES } from "@belot/constants";
 
-import { useSyncPointsTypeFeature } from "../usePointsTypeFeature";
-import {
-  type FeatureToggleState,
-  areFeatureToggleStatesEqual,
-  getDefaultFeatureToggleState,
-  serializeFeatureToggleState,
-  syncFeatureTogglesToStorage,
-} from "./featureToggleUtils";
 import { FeatureToggleContext } from "./toggleContext";
-import type { FeatureToggleStorage } from "./types";
 
-interface FeatureToggleProviderProps extends FeatureToggleStorage {
+interface FeatureToggleProviderProps {
+  apiBaseUrl: string;
   children: ReactNode;
 }
 
-const PointsTypeFeatureSync = () => {
-  useSyncPointsTypeFeature();
-  return null;
-};
-
-export const FeatureToggleProvider = ({
-  children,
-  getFromStorage,
-  setToStorage,
-}: FeatureToggleProviderProps) => {
-  const [toggles, setToggles] = useState<FeatureToggleState>(getDefaultFeatureToggleState);
-
-  const setFeatureToggle = useCallback(
-    async (name: FeatureToggleName, enabled: boolean) => {
-      const nextToggles = {
-        ...toggles,
-        [name]: enabled,
-      };
-
-      setToggles(nextToggles);
-      await setToStorage(StorageKeys.featureToggles, serializeFeatureToggleState(nextToggles));
-    },
-    [setToStorage, toggles],
-  );
-
-  const contextValue = useMemo(
+export function FeatureToggleProvider({ apiBaseUrl, children }: FeatureToggleProviderProps) {
+  const query = useFeatureToggleSnapshot(apiBaseUrl);
+  const snapshot = query.isSuccess ? query.data : undefined;
+  const isLoading = Boolean(apiBaseUrl) && query.isPending;
+  const value = useMemo(
     () => ({
-      toggles,
-      setFeatureToggle,
+      isLoading,
+      toggles: {
+        ...FEATURE_TOGGLES,
+        ...Object.fromEntries(
+          (snapshot ?? [])
+            .filter(({ name, enabled }) => Object.hasOwn(FEATURE_TOGGLES, name) && enabled === true)
+            .map(({ name }) => [name, true]),
+        ),
+      },
     }),
-    [setFeatureToggle, toggles],
+    [isLoading, snapshot],
   );
 
-  useEffect(() => {
-    let isCancelled = false;
-
-    const initializeFeatureToggles = async () => {
-      const syncedToggles = await syncFeatureTogglesToStorage({
-        getFromStorage,
-        setToStorage,
-      });
-
-      if (!isCancelled) {
-        setToggles((current) =>
-          areFeatureToggleStatesEqual(current, syncedToggles) ? current : syncedToggles,
-        );
-      }
-    };
-
-    void initializeFeatureToggles();
-
-    return () => {
-      isCancelled = true;
-    };
-  }, [getFromStorage, setToStorage]);
-
-  return (
-    <FeatureToggleContext.Provider value={contextValue}>
-      <PointsTypeFeatureSync />
-      {children}
-    </FeatureToggleContext.Provider>
-  );
-};
+  return <FeatureToggleContext.Provider value={value}>{children}</FeatureToggleContext.Provider>;
+}

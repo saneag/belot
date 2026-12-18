@@ -24,8 +24,9 @@ them (in the viewer's timezone) with the API's `/api/version` and the latest suc
 Android APK workflow run from GitHub.
 
 The server checkout is `/home/alex/belot`. Private `.env` contains `DATABASE_URL`,
-`WEB_PORT`, `CORS_ORIGIN`, and the tunnel's port. Optional `ADMIN_TOKEN` enables
-feature-toggle writes (they return 403 while it is unset). Never commit it.
+`WEB_PORT`, `CORS_ORIGIN`, and the tunnel's port. Set `TOGGLE_CTRL_SERVER_KEY` to Belot's environment-specific server key. Never commit it.
+`TOGGLE_CTRL_API_URL` defaults to `http://toggle-ctrl-api:5000/api` on the shared Docker
+network. Set it explicitly when running outside Docker.
 The private database settings are in
 `~/.config/home-apps/belot/databases.json`. Production credentials stay on the
 server. The development URL is also retained there for configuring other devices.
@@ -64,9 +65,13 @@ cat .public-url
 ```
 
 The public API health endpoint is `/api/health`; game listing is `/api/games`.
-Belot's existing API has no account authentication, including feature-toggle
-updates. The dev-tools password in an APK is public build configuration, not API
-authorization.
+Belot reads evaluated flags through its API. Configure `settings-screen`,
+`points-type`, `max-score-selector`, and `backend-game-init` in Toggle Ctrl.
+Missing flags and failed refreshes are disabled. The API refreshes a successful
+snapshot after 90 seconds and the active clients poll Belot every 30 seconds.
+The Settings page is gated on web and mobile. The API checks the flag before
+creating a backend game. Belot has no account authentication, so continue to
+treat access to game data separately from these feature flags.
 
 Keep PostgreSQL backups outside the checkout, with private file permissions:
 

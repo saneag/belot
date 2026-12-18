@@ -1,30 +1,55 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { FeatureToggleService } from "../../services/feature-toggle-service";
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
+  vi.resetModules();
+});
 
-const { query } = vi.hoisted(() => ({ query: vi.fn() }));
-vi.mock("../../config/postgres.js", () => ({ pool: { query } }));
-describe("PostgreSQL feature toggles", () => {
-  beforeEach(() => query.mockReset());
-  it("returns false for disabled toggles", async () => {
-    query.mockResolvedValue({ rows: [{ name: "test", enabled: false }] });
-    expect(await FeatureToggleService.isFeatureEnabled("test")).toBe(false);
+describe("Toggle Ctrl flags", () => {
+  it("uses the configured server key, coalesces refreshes, and closes on failure", async () => {
+    vi.stubEnv("TOGGLE_CTRL_API_URL", "http://toggle-ctrl.test/api");
+    vi.stubEnv("TOGGLE_CTRL_SERVER_KEY", "tc_server_test");
+    vi.useFakeTimers();
+    const fetch = vi
+      .fn()
+      .mockResolvedValueOnce(
+        Response.json({ flags: { "settings-screen": true, malformed: "true" } }),
+      )
+      .mockResolvedValueOnce(new Response(null, { status: 503 }));
+    vi.stubGlobal("fetch", fetch);
+
+    const { FeatureToggleService } = await import("../../services/feature-toggle-service");
+    await expect(
+      Promise.all([
+        FeatureToggleService.isFeatureEnabled("settings-screen"),
+        FeatureToggleService.getAllFeatureToggles(),
+      ]),
+    ).resolves.toEqual([true, [{ name: "settings-screen", enabled: true }]]);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(fetch).toHaveBeenCalledWith(
+      "http://toggle-ctrl.test/api/sdk/v1/flags",
+      expect.objectContaining({
+        headers: { Authorization: "Bearer tc_server_test", "Content-Type": "application/json" },
+        redirect: "error",
+      }),
+    );
+    await expect(FeatureToggleService.isFeatureEnabled("malformed")).resolves.toBe(false);
+
+    vi.setSystemTime(Date.now() + 90_001);
+    await expect(FeatureToggleService.isFeatureEnabled("settings-screen")).resolves.toBe(false);
+    expect(fetch).toHaveBeenCalledTimes(2);
   });
-  it("reports missing toggles", async () => {
-    query.mockResolvedValue({ rows: [] });
-    await expect(FeatureToggleService.isFeatureEnabled("missing")).rejects.toThrow("not found");
-  });
-  it("passes hostile names as parameters", async () => {
-    query.mockResolvedValue({ rows: [] });
-    await FeatureToggleService.createFeatureToggle("'; DROP TABLE games; --");
-    expect(query.mock.calls[0]![1]).toEqual(["'; DROP TABLE games; --"]);
-  });
-  it("updates and lists toggles", async () => {
-    query.mockResolvedValue({ rows: [{ name: "a", enabled: true }] });
-    await FeatureToggleService.toggleFeature("a", true);
-    expect(query.mock.calls[0]![1]).toEqual(["a", true]);
-    expect(await FeatureToggleService.getAllFeatureToggles()).toEqual([
-      { name: "a", enabled: true },
-    ]);
+
+  it("keeps flags off without a server key", async () => {
+    vi.stubEnv("TOGGLE_CTRL_API_URL", "http://toggle-ctrl.test/api");
+    vi.stubEnv("TOGGLE_CTRL_SERVER_KEY", "");
+    const fetch = vi.fn();
+    vi.stubGlobal("fetch", fetch);
+
+    const { FeatureToggleService } = await import("../../services/feature-toggle-service");
+    await expect(FeatureToggleService.isFeatureEnabled("settings-screen")).resolves.toBe(false);
+    expect(fetch).not.toHaveBeenCalled();
   });
 });

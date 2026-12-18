@@ -6,9 +6,14 @@ import gamesRouter from "../../routes/games-router";
 
 const mocks = vi.hoisted(() => ({
   initGame: vi.fn(),
+  isFeatureEnabled: vi.fn(),
   listGames: vi.fn(),
   getGameById: vi.fn(),
   updateGameById: vi.fn(),
+}));
+
+vi.mock("../../services/feature-toggle-service", () => ({
+  FeatureToggleService: { isFeatureEnabled: mocks.isFeatureEnabled },
 }));
 
 vi.mock("../../services/game-service", () => ({
@@ -29,6 +34,7 @@ const validId = "507f1f77bcf86cd799439011";
 describe("games router", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mocks.isFeatureEnabled.mockResolvedValue(true);
   });
 
   it("POST /init creates a game", async () => {
@@ -47,6 +53,22 @@ describe("games router", () => {
 
     expect(response.status).toBe(201);
     expect(response.body).toEqual({ id: validId });
+  });
+
+  it("blocks direct game initialization when its flag is off", async () => {
+    mocks.isFeatureEnabled.mockResolvedValue(false);
+    await request(app)
+      .post("/games/init")
+      .send({
+        players: [
+          { id: 0, name: "Alice" },
+          { id: 1, name: "Bob" },
+        ],
+        mode: "classic",
+        teams: [],
+      })
+      .expect(404);
+    expect(mocks.initGame).not.toHaveBeenCalled();
   });
 
   it("POST /init returns 500 on service errors", async () => {

@@ -1,15 +1,28 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect } from "react";
+
+import { AppState } from "react-native";
 
 import { FeatureToggleProvider as SharedFeatureToggleProvider } from "@belot/hooks";
 
-import { getFromStorage, setToStorage } from "@/helpers/storageHelpers";
+import { getApiBaseUrl } from "@/helpers/apiBaseUrl";
+
+import { focusManager } from "@tanstack/react-query";
 
 interface FeatureToggleProviderProps {
   children: ReactNode;
 }
 
-export const FeatureToggleProvider = ({ children }: FeatureToggleProviderProps) => (
-  <SharedFeatureToggleProvider getFromStorage={getFromStorage} setToStorage={setToStorage}>
-    {children}
-  </SharedFeatureToggleProvider>
-);
+export function FeatureToggleProvider({ children }: FeatureToggleProviderProps) {
+  useEffect(() => {
+    const subscription = AppState.addEventListener("change", (state) => {
+      focusManager.setFocused(state === "active");
+    });
+    return () => subscription.remove();
+  }, []);
+
+  return (
+    <SharedFeatureToggleProvider apiBaseUrl={getApiBaseUrl()}>
+      {children}
+    </SharedFeatureToggleProvider>
+  );
+}

@@ -1,17 +1,13 @@
 import { createContext } from "react";
 
-import type { FeatureToggleName } from "@belot/constants";
+import { FEATURE_TOGGLES, type FeatureToggleName } from "@belot/constants";
 
-import { type FeatureToggleState, getDefaultFeatureToggleState } from "./featureToggleUtils";
-
-export interface FeatureToggleContextValue {
-  toggles: FeatureToggleState;
-  setFeatureToggle: (name: FeatureToggleName, enabled: boolean) => Promise<void>;
+interface FeatureToggleContextValue {
+  isLoading: boolean;
+  toggles: Record<FeatureToggleName, boolean>;
 }
 
-const noopSetFeatureToggle: FeatureToggleContextValue["setFeatureToggle"] = () => Promise.resolve();
-
 export const FeatureToggleContext = createContext<FeatureToggleContextValue>({
-  toggles: getDefaultFeatureToggleState(),
-  setFeatureToggle: noopSetFeatureToggle,
+  isLoading: false,
+  toggles: FEATURE_TOGGLES,
 });

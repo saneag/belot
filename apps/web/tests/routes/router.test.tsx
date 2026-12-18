@@ -8,7 +8,6 @@ import { render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/App", () => ({ default: () => null }));
-vi.mock("@/pages/dev-tools", () => ({ default: () => null }));
 vi.mock("@/pages/game-table", () => ({ default: () => null }));
 vi.mock("@/pages/players-selection", () => ({ default: () => null }));
 vi.mock("@/pages/settings", () => ({ default: () => null }));
@@ -20,7 +19,7 @@ describe("router", () => {
 
     const rootRoute = router.routes[0];
     expect(rootRoute?.path).toBe("/");
-    expect(rootRoute?.children).toHaveLength(7);
+    expect(rootRoute?.children).toHaveLength(6);
 
     const paths = rootRoute?.children?.map((route) => route.path ?? "index");
     expect(paths).toEqual([
@@ -28,7 +27,6 @@ describe("router", () => {
       "/players-selection",
       "/game-table",
       "/settings",
-      "/dev-tools",
       "/version",
       "*",
     ]);
@@ -46,7 +44,7 @@ describe("router", () => {
 
   it("preloads lazy route components", async () => {
     const lazyElements = router.routes[0]?.children
-      ?.filter((route) => route.path !== "*")
+      ?.filter((route) => route.path !== "*" && route.path !== "/settings")
       .map((route) => route.element)
       .filter((element): element is ReactElement => Boolean(element));
 
@@ -69,6 +67,6 @@ describe("router", () => {
       }) ?? [],
     );
 
-    expect(lazyElements).toHaveLength(6);
+    expect(lazyElements).toHaveLength(4);
   });
 });
