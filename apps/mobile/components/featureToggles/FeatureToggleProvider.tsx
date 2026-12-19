@@ -6,6 +6,7 @@ import { FeatureToggleProvider as SharedFeatureToggleProvider } from "@belot/hoo
 
 import { getApiBaseUrl } from "@/helpers/apiBaseUrl";
 
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { focusManager } from "@tanstack/react-query";
 
 interface FeatureToggleProviderProps {
@@ -21,7 +22,11 @@ export function FeatureToggleProvider({ children }: FeatureToggleProviderProps) 
   }, []);
 
   return (
-    <SharedFeatureToggleProvider apiBaseUrl={getApiBaseUrl()}>
+    <SharedFeatureToggleProvider
+      apiBaseUrl={getApiBaseUrl()}
+      storage={AsyncStorage}
+      devtools={false}
+    >
       {children}
     </SharedFeatureToggleProvider>
   );

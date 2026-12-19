@@ -16,7 +16,8 @@
     "@belot/localizations": "workspace:*",
     "@belot/store": "workspace:*",
     "@belot/types": "workspace:*",
-    "@belot/utils": "workspace:*"
+    "@belot/utils": "workspace:*",
+    "@toggle-ctrl/js": "0.1.0"
   },
   "peerDependencies": {
     "react": ">=19.0.0"

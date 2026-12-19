@@ -9,5 +9,7 @@ interface FeatureToggleProviderProps {
 }
 
 export const FeatureToggleProvider = ({ children }: FeatureToggleProviderProps) => (
-  <SharedFeatureToggleProvider apiBaseUrl={getApiBaseUrl()}>{children}</SharedFeatureToggleProvider>
+  <SharedFeatureToggleProvider apiBaseUrl={getApiBaseUrl()} devtools>
+    {children}
+  </SharedFeatureToggleProvider>
 );
