@@ -647,10 +647,22 @@ importers:
       "@belot/utils":
         specifier: workspace:*
         version: link:../utils
+      "@toggle-ctrl/js":
+        specifier: 0.1.0
+        version: 0.1.0
       react:
         specifier: 19.1.0
         version: 19.1.0
     devDependencies:
+      react-dom:
+        specifier: 19.1.0
+        version: 19.1.0(react@19.1.0)
+      jsdom:
+        specifier: ^26.1.0
+        version: 26.1.0
+      "@testing-library/react":
+        specifier: ^16.3.3
+        version: 16.3.3(@testing-library/dom@10.4.1)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
       "@belot/vitest-config":
         specifier: workspace:*
         version: link:../vitest-config
@@ -4603,6 +4615,12 @@ packages:
         optional: true
       "@types/react-dom":
         optional: true
+
+  "@toggle-ctrl/js@0.1.0":
+    resolution:
+      {
+        integrity: sha512-iqLz3WBI7m1fAxAPBfMZQ+nfSw3Nqys72HKDT6MEheWUO0ElToHsgCpa23QkIjoiJskg+FT90XNWEfKigegEZA==,
+      }
 
   "@trivago/prettier-plugin-sort-imports@6.0.3":
     resolution:
@@ -15797,6 +15815,8 @@ snapshots:
     optionalDependencies:
       "@types/react": 19.3.3
       "@types/react-dom": 19.3.0(@types/react@19.3.3)
+
+  "@toggle-ctrl/js@0.1.0": {}
 
   "@trivago/prettier-plugin-sort-imports@6.0.3(prettier@3.10.1)":
     dependencies:

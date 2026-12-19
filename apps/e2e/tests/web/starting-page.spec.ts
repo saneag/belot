@@ -14,6 +14,11 @@ test("starting page renders the app title", async ({ page }) => {
 
 test.describe("starting page buttons", () => {
   test.beforeEach(async ({ page }) => {
+    await page.route("**/feature-toggles", (route) =>
+      route.fulfill({
+        json: Object.entries(mockFeatureToggles).map(([name, enabled]) => ({ name, enabled })),
+      }),
+    );
     await page.addInitScript(
       (storageData) => {
         for (const [key, value] of Object.entries(storageData)) {
@@ -26,7 +31,6 @@ test.describe("starting page buttons", () => {
         [StorageKeys.roundsScores]: JSON.stringify(mockRoundsScores),
         [StorageKeys.timerStartTime]: "1718539200000",
         [StorageKeys.settings]: JSON.stringify(mockSettings),
-        [StorageKeys.featureToggles]: JSON.stringify(mockFeatureToggles),
       },
     );
 

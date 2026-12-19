@@ -21,7 +21,7 @@ vi.mock("react", async (importOriginal) => {
     ...actual,
     useContext: () => ({
       toggles: mocks.toggles,
-      setFeatureToggle: vi.fn(),
+      isLoading: false,
     }),
   };
 });
@@ -77,6 +77,6 @@ describe("useFeatureToggle", () => {
     const { useFeatureToggles } = await import("../src/featureToggles/useFeatureToggle");
 
     expect(useFeatureToggles().toggles).toEqual(FEATURE_TOGGLES);
-    expect(useFeatureToggles().setFeatureToggle).toEqual(expect.any(Function));
+    expect(useFeatureToggles().isLoading).toBe(false);
   });
 });

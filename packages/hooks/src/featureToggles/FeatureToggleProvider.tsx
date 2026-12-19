@@ -1,82 +1,103 @@
-import { type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
-import { type FeatureToggleName, StorageKeys } from "@belot/constants";
+import { useFeatureToggleSnapshot } from "@belot/api-client";
+import { FEATURE_TOGGLES, type FeatureToggleName } from "@belot/constants";
 
-import { useSyncPointsTypeFeature } from "../usePointsTypeFeature";
-import {
-  type FeatureToggleState,
-  areFeatureToggleStatesEqual,
-  getDefaultFeatureToggleState,
-  serializeFeatureToggleState,
-  syncFeatureTogglesToStorage,
-} from "./featureToggleUtils";
+import { createClient } from "@toggle-ctrl/js";
+import type { StorageAdapter, ToggleCtrlClient } from "@toggle-ctrl/js";
+
 import { FeatureToggleContext } from "./toggleContext";
-import type { FeatureToggleStorage } from "./types";
 
-interface FeatureToggleProviderProps extends FeatureToggleStorage {
+interface FeatureToggleProviderProps {
+  apiBaseUrl: string;
   children: ReactNode;
+  storage?: StorageAdapter;
+  devtools?: boolean;
 }
 
-const PointsTypeFeatureSync = () => {
-  useSyncPointsTypeFeature();
-  return null;
-};
-
-export const FeatureToggleProvider = ({
+export function FeatureToggleProvider({
+  apiBaseUrl,
   children,
-  getFromStorage,
-  setToStorage,
-}: FeatureToggleProviderProps) => {
-  const [toggles, setToggles] = useState<FeatureToggleState>(getDefaultFeatureToggleState);
-
-  const setFeatureToggle = useCallback(
-    async (name: FeatureToggleName, enabled: boolean) => {
-      const nextToggles = {
-        ...toggles,
-        [name]: enabled,
-      };
-
-      setToggles(nextToggles);
-      await setToStorage(StorageKeys.featureToggles, serializeFeatureToggleState(nextToggles));
-    },
-    [setToStorage, toggles],
+  storage,
+  devtools = false,
+}: FeatureToggleProviderProps) {
+  const query = useFeatureToggleSnapshot(apiBaseUrl);
+  const bootstrapKey = JSON.stringify({
+    ...FEATURE_TOGGLES,
+    ...Object.fromEntries(
+      (query.isSuccess ? query.data : [])
+        .filter(({ name }) => Object.hasOwn(FEATURE_TOGGLES, name))
+        .map(({ name, enabled }) => [name, enabled]),
+    ),
+  });
+  const bootstrap = useMemo(
+    () => JSON.parse(bootstrapKey) as Record<FeatureToggleName, boolean>,
+    [bootstrapKey],
   );
-
-  const contextValue = useMemo(
-    () => ({
-      toggles,
-      setFeatureToggle,
-    }),
-    [setFeatureToggle, toggles],
-  );
-
+  const [client, setClient] = useState<ToggleCtrlClient>();
+  const currentClient = useRef<ToggleCtrlClient | undefined>(undefined);
   useEffect(() => {
-    let isCancelled = false;
-
-    const initializeFeatureToggles = async () => {
-      const syncedToggles = await syncFeatureTogglesToStorage({
-        getFromStorage,
-        setToStorage,
-      });
-
-      if (!isCancelled) {
-        setToggles((current) =>
-          areFeatureToggleStatesEqual(current, syncedToggles) ? current : syncedToggles,
-        );
+    const instance = createClient({ defaults: FEATURE_TOGGLES, bootstrap, storage, devtools });
+    let active = true;
+    let published = false;
+    void instance.ready().then(() => {
+      if (active) {
+        // Carry edits made while the replacement client was hydrating into the new snapshot.
+        const previous = currentClient.current;
+        if (previous) {
+          instance.overrides.clearAll();
+          for (const name of Object.keys(previous.getAll())) {
+            const detail = previous.getDetails(name);
+            if (detail.source === "override") instance.overrides.set(name, detail.value);
+          }
+        }
+        currentClient.current = instance;
+        published = true;
+        setClient(instance);
       }
-    };
-
-    void initializeFeatureToggles();
-
+    });
     return () => {
-      isCancelled = true;
+      active = false;
+      if (!published) instance.destroy();
     };
-  }, [getFromStorage, setToStorage]);
+  }, [bootstrap, storage, devtools]);
+  useEffect(() => () => client?.destroy(), [client]);
 
-  return (
-    <FeatureToggleContext.Provider value={contextValue}>
-      <PointsTypeFeatureSync />
-      {children}
-    </FeatureToggleContext.Provider>
+  const subscribe = useMemo(
+    () => (listener: () => void) => client?.subscribe(listener) ?? (() => undefined),
+    [client],
   );
-};
+  const overrides = useSyncExternalStore(
+    subscribe,
+    () =>
+      JSON.stringify(
+        Object.fromEntries(
+          (Object.keys(FEATURE_TOGGLES) as FeatureToggleName[]).flatMap((name) => {
+            const detail = client?.getDetails(name);
+            return detail?.source === "override" ? [[name, detail.value]] : [];
+          }),
+        ),
+      ),
+    () => "{}",
+  );
+  const toggles = useMemo(
+    () => ({
+      ...bootstrap,
+      ...(JSON.parse(overrides) as Partial<Record<FeatureToggleName, boolean>>),
+    }),
+    [bootstrap, overrides],
+  );
+  const isLoading = !client || (Boolean(apiBaseUrl) && query.isPending);
+  const value = useMemo(
+    () => ({
+      isLoading,
+      toggles,
+      setOverride: (name: FeatureToggleName, enabled: boolean) =>
+        client?.overrides.set(name, enabled),
+      clearOverride: (name: FeatureToggleName) => client?.overrides.clear(name),
+      clearOverrides: () => client?.overrides.clearAll(),
+    }),
+    [isLoading, toggles, client],
+  );
+  return <FeatureToggleContext.Provider value={value}>{children}</FeatureToggleContext.Provider>;
+}

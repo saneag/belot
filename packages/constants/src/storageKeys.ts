@@ -5,9 +5,6 @@ export enum StorageKeys {
   timerStartTime = "timerStartTime",
   theme = "theme",
   settings = "settings",
-  featureToggles = "featureToggles",
   maxScore = "maxScore",
-  devToolsFailedAttempts = "devToolsFailedAttempts",
-  devToolsBlockedAt = "devToolsBlockedAt",
   pendingGameInit = "pendingGameInit",
 }

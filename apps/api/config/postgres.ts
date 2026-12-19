@@ -9,5 +9,4 @@ CREATE TABLE IF NOT EXISTS games (
  updated_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS games_updated_at ON games (updated_at DESC);
-CREATE TABLE IF NOT EXISTS feature_toggles (name text PRIMARY KEY, enabled boolean NOT NULL DEFAULT false);
 `;

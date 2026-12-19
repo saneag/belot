@@ -1,8 +1,8 @@
 import { useEffect } from "react";
 
-import { Image, Pressable, View } from "react-native";
+import { Image, View } from "react-native";
 
-import { useNavigation, useRouter } from "expo-router";
+import { useNavigation } from "expo-router";
 
 import { useGameStore } from "@belot/store";
 
@@ -14,7 +14,6 @@ import { useStartingScreenActions } from "@/hooks/starting-screen/useStartingScr
 
 export default function StartingScreen() {
   const navigation = useNavigation();
-  const router = useRouter();
   const pendingReset = useGameStore((state) => state.pendingReset);
   const reset = useGameStore((state) => state.reset);
 
@@ -30,11 +29,7 @@ export default function StartingScreen() {
 
   return (
     <View className="flex-1 items-center justify-center">
-      <Pressable
-        className="absolute top-10"
-        onLongPress={() => void router.push("/dev-tools")}
-        delayLongPress={1200}
-      >
+      <View className="absolute top-10">
         <VStack className="items-center justify-center gap-3">
           <Image
             source={require("../assets/images/ic_launcher_no_bg.png")}
@@ -44,7 +39,7 @@ export default function StartingScreen() {
             Belot-score
           </Heading>
         </VStack>
-      </Pressable>
+      </View>
       <VStack className="gap-3">
         {actions.map((action) => (
           <Button key={action.index} onPress={action.onPress} action="primary" variant="solid">

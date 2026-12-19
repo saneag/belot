@@ -2,6 +2,7 @@ import { type IRouter, Router } from "express";
 
 import { HttpStatus } from "../constants/http-status.js";
 import { sendApiError } from "../middleware/error-handler.js";
+import { FeatureToggleService } from "../services/feature-toggle-service.js";
 import { GameService, type InitGameInput, type UpdateGameInput } from "../services/game-service.js";
 import { GameValidators } from "../validators/game-validators.js";
 
@@ -9,6 +10,11 @@ const router: IRouter = Router();
 
 router.post("/init", ...GameValidators.initGame, async (req, res) => {
   try {
+    if (!(await FeatureToggleService.isFeatureEnabled("backend-game-init"))) {
+      res.status(HttpStatus.NOT_FOUND).json({ message: "Game initialization is disabled" });
+      return;
+    }
+
     const game = await GameService.initGame(req.body as InitGameInput);
     res.status(HttpStatus.CREATED).json({ id: game.id });
   } catch (error) {

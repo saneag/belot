@@ -1,8 +1,8 @@
 import { useCallback } from "react";
 
-import { useFocusEffect } from "expo-router";
+import { Redirect, useFocusEffect } from "expo-router";
 
-import { useIsPointsTypeEnabled, useSettings } from "@belot/hooks";
+import { useFeatureToggles, useIsPointsTypeEnabled, useSettings } from "@belot/hooks";
 import { useLocalization } from "@belot/localizations";
 
 import { BackButton } from "@/components/backButton";
@@ -13,6 +13,12 @@ import { VStack } from "@/components/ui/vstack";
 import { getFromStorage, setToStorage } from "@/helpers/storageHelpers";
 
 export default function SettingsScreen() {
+  const { isLoading, toggles } = useFeatureToggles();
+  if (isLoading) return null;
+  return toggles["settings-screen"] ? <SettingsContent /> : <Redirect href="/" />;
+}
+
+function SettingsContent() {
   const settingsMsg = useLocalization("settings");
   const isPointsTypeEnabled = useIsPointsTypeEnabled();
 

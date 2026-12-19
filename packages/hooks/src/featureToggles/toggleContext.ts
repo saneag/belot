@@ -1,17 +1,19 @@
 import { createContext } from "react";
 
-import type { FeatureToggleName } from "@belot/constants";
-
-import { type FeatureToggleState, getDefaultFeatureToggleState } from "./featureToggleUtils";
+import { FEATURE_TOGGLES, type FeatureToggleName } from "@belot/constants";
 
 export interface FeatureToggleContextValue {
-  toggles: FeatureToggleState;
-  setFeatureToggle: (name: FeatureToggleName, enabled: boolean) => Promise<void>;
+  isLoading: boolean;
+  toggles: Record<FeatureToggleName, boolean>;
+  setOverride(name: FeatureToggleName, enabled: boolean): void;
+  clearOverride(name: FeatureToggleName): void;
+  clearOverrides(): void;
 }
 
-const noopSetFeatureToggle: FeatureToggleContextValue["setFeatureToggle"] = () => Promise.resolve();
-
 export const FeatureToggleContext = createContext<FeatureToggleContextValue>({
-  toggles: getDefaultFeatureToggleState(),
-  setFeatureToggle: noopSetFeatureToggle,
+  isLoading: false,
+  toggles: FEATURE_TOGGLES,
+  setOverride: () => undefined,
+  clearOverride: () => undefined,
+  clearOverrides: () => undefined,
 });
